@@ -713,3 +713,42 @@ export interface FavoriteListingItemDto extends Partial<PropertyListingDto> {
   favorited_at?: string
   listing?: PropertyListingDto
 }
+
+// ── Notifications DTOs & Payloads ─────────────────────────────────────────────
+
+export interface NotificationsQueryParams {
+  unread_only?: 'true' | 'false'
+  type?: string
+  page?: number
+  per_page?: number
+}
+
+export interface NotificationDto {
+  id: string
+  type: string
+  title: string
+  body?: string
+  message?: string
+  is_read?: boolean
+  read?: boolean
+  read_at?: string | null
+  action_url?: string | null
+  metadata?: Record<string, unknown> | null
+  created_at: string
+}
+
+export interface NotificationsListResponseDto {
+  notifications?: NotificationDto[]
+  items?: NotificationDto[]
+  unread_count?: number
+  pagination?: {
+    page: number
+    per_page: number
+    total: number
+    total_pages?: number
+  }
+}
+
+export interface NotificationUnreadCountDto {
+  unread_count: number
+}

@@ -16,10 +16,13 @@ import { formatCompactNaira } from '@/lib/formatters'
 import {
   UseGetAgentKycQuery,
   UseGetAgentMeQuery,
+  UseGetAgentNotificationUnreadCountQuery,
   UseGetLandlordKycQuery,
   UseGetLandlordMeQuery,
+  UseGetLandlordNotificationUnreadCountQuery,
   UseGetLocationsQuery,
   UseGetSeekerMeQuery,
+  UseGetSeekerNotificationUnreadCountQuery,
 } from '@/services/queries'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { updateUserProfile } from '@/store/slices/authSlice'
@@ -100,6 +103,23 @@ export function Header() {
   const { landlordMeData } = UseGetLandlordMeQuery(Boolean(token) && user?.role === 'landlord')
   const { agentKycData } = UseGetAgentKycQuery(Boolean(token) && user?.role === 'agent')
   const { landlordKycData } = UseGetLandlordKycQuery(Boolean(token) && user?.role === 'landlord')
+
+  const { seekerUnreadCountData } = UseGetSeekerNotificationUnreadCountQuery(
+    Boolean(token) && user?.role === 'seeker',
+  )
+  const { agentUnreadCountData } = UseGetAgentNotificationUnreadCountQuery(
+    Boolean(token) && user?.role === 'agent',
+  )
+  const { landlordUnreadCountData } = UseGetLandlordNotificationUnreadCountQuery(
+    Boolean(token) && user?.role === 'landlord',
+  )
+
+  const unreadNotificationCount =
+    user?.role === 'landlord'
+      ? (landlordUnreadCountData?.data?.unread_count ?? 0)
+      : user?.role === 'agent'
+        ? (agentUnreadCountData?.data?.unread_count ?? 0)
+        : (seekerUnreadCountData?.data?.unread_count ?? 0)
 
   const isLister = Boolean(user && (user.role === 'agent' || user.role === 'landlord'))
   const isListerVerified = Boolean(
@@ -314,6 +334,11 @@ export function Header() {
               className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-surface-muted hover:text-ink-900"
             >
               <Icon name="bell" size={20} />
+              {unreadNotificationCount > 0 ? (
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-surface">
+                  {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+                </span>
+              ) : null}
             </Link>
           ) : null}
 

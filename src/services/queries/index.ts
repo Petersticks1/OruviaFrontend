@@ -44,6 +44,15 @@ import {
   QUERY_KEYS as FAVORITES_QUERY_KEYS,
   UseGetSeekerFavoritesQuery,
 } from './favorites'
+import {
+  QUERY_KEYS as NOTIFICATION_QUERY_KEYS,
+  UseGetSeekerNotificationsQuery,
+  UseGetSeekerNotificationUnreadCountQuery,
+  UseGetAgentNotificationsQuery,
+  UseGetAgentNotificationUnreadCountQuery,
+  UseGetLandlordNotificationsQuery,
+  UseGetLandlordNotificationUnreadCountQuery,
+} from './notification'
 
 export const QUERY_KEYS = {
   ...SEEKER_QUERY_KEYS,
@@ -53,6 +62,7 @@ export const QUERY_KEYS = {
   ...LISTING_QUERY_KEYS,
   ...INSPECTION_QUERY_KEYS,
   ...FAVORITES_QUERY_KEYS,
+  ...NOTIFICATION_QUERY_KEYS,
 } as const
 
 export {
@@ -63,6 +73,7 @@ export {
   LISTING_QUERY_KEYS,
   INSPECTION_QUERY_KEYS,
   FAVORITES_QUERY_KEYS,
+  NOTIFICATION_QUERY_KEYS,
   UseGetSeekerMeQuery,
   UseGetAgentMeQuery,
   UseGetAgentKycQuery,
@@ -90,4 +101,10 @@ export {
   UseGetLandlordInspectionsQuery,
   UseGetLandlordInspectionByIdQuery,
   UseGetSeekerFavoritesQuery,
+  UseGetSeekerNotificationsQuery,
+  UseGetSeekerNotificationUnreadCountQuery,
+  UseGetAgentNotificationsQuery,
+  UseGetAgentNotificationUnreadCountQuery,
+  UseGetLandlordNotificationsQuery,
+  UseGetLandlordNotificationUnreadCountQuery,
 }

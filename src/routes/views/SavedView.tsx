@@ -38,8 +38,9 @@ export default function SavedView() {
       return favoriteItems
         .map((item) => {
           const dto = (item.listing ?? item) as PropertyListingDto
-          if (!dto?.id) return null
-          return mapPropertyListingDtoToDomain(dto)
+          const resolvedId = item.listing?.id ?? item.listing_id ?? dto?.id
+          if (!resolvedId) return null
+          return mapPropertyListingDtoToDomain({ ...dto, id: resolvedId })
         })
         .filter((item): item is NonNullable<typeof item> => Boolean(item))
     }
