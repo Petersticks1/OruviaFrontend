@@ -24,13 +24,14 @@ import {
   setSortBy,
   setVerifiedOnlyFilter,
 } from '@/store/slices/searchFiltersSlice'
-import { setFilterModalOpen, toggleSavedListing } from '@/store/slices/uiSlice'
+import { useFavorites } from '@/hooks/useFavorites'
+import { setFilterModalOpen } from '@/store/slices/uiSlice'
 
 export default function SearchView() {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const filters = useAppSelector((state) => state.searchFilters)
-  const savedIds = useAppSelector((state) => state.ui.savedListingIds)
+  const { savedIds, toggleFavorite } = useFavorites()
 
   const apiParams = useMemo(() => buildMarketplaceListingsParams(filters), [filters])
   const { marketplaceListingsData, marketplaceListingsIsLoading } =
@@ -145,7 +146,9 @@ export default function SearchView() {
                   listing={listing}
                   variant="horizontal"
                   isSaved={savedIds.includes(listing.id)}
-                  onToggleSave={(id) => dispatch(toggleSavedListing(id))}
+                  onToggleSave={(id) => {
+                    void toggleFavorite(id)
+                  }}
                   onSelect={(id) =>
                     navigate({ to: '/listing/$listingId', params: { listingId: id } })
                   }
@@ -157,7 +160,9 @@ export default function SearchView() {
                 <ListingsMap
                   listings={listings}
                   savedIds={savedIds}
-                  onToggleSave={(id) => dispatch(toggleSavedListing(id))}
+                  onToggleSave={(id) => {
+                    void toggleFavorite(id)
+                  }}
                   onSelectListing={(id) =>
                     navigate({ to: '/listing/$listingId', params: { listingId: id } })
                   }

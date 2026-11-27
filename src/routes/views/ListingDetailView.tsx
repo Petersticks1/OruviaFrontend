@@ -18,9 +18,11 @@ import { mapPropertyListingDtoToDomain } from '@/features/listings/api/mappers'
 import { ListingsMap } from '@/features/listings/components/ListingsMap'
 import { cn } from '@/lib/cn'
 import { AMENITIES_CATALOG } from '@/lib/constants'
+import { useFavorites } from '@/hooks/useFavorites'
+import { UseCreateSeekerInspectionMutation } from '@/services/mutations'
 import { UseGetMarketplaceListingByIdOrSlugQuery } from '@/services/queries'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { addToast, toggleSavedListing } from '@/store/slices/uiSlice'
+import { addToast } from '@/store/slices/uiSlice'
 import type { AmenityKey } from '@/types/domain'
 
 function getYouTubeEmbedUrl(url: string): string | null {
@@ -72,7 +74,9 @@ export default function ListingDetailView() {
   const { listingId } = useParams({ strict: false }) as { listingId: string }
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
-  const savedIds = useAppSelector((state) => state.ui.savedListingIds)
+  const { savedIds, toggleFavorite } = useFavorites()
+  const user = useAppSelector((state) => state.auth.user)
+  const createSeekerInspection = UseCreateSeekerInspectionMutation()
   const [reportOpen, setReportOpen] = useState(false)
   const [photoModalOpen, setPhotoModalOpen] = useState(false)
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
@@ -221,7 +225,9 @@ export default function ListingDetailView() {
             variant="outline"
             size="sm"
             leftIcon={isSaved ? 'heartFilled' : 'heart'}
-            onClick={() => dispatch(toggleSavedListing(listing.id))}
+            onClick={() => {
+              void toggleFavorite(listing.id)
+            }}
           >
             {isSaved ? 'Saved' : 'Save'}
           </Button>
@@ -439,15 +445,41 @@ export default function ListingDetailView() {
         <div className="lg:col-span-5 xl:col-span-4">
           <PricingSummaryCard
             listing={listing}
-            onRequestInspection={({ mode, dateTime }) => {
-              dispatch(
-                addToast({
-                  title: 'Inspection Request Sent!',
-                  description: `${listing.lister.name} has been notified of your ${mode} inspection request for ${new Date(dateTime).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.`,
-                  tone: 'success',
-                }),
-              )
-              navigate({ to: '/inspections' })
+            isRequestingInspection={createSeekerInspection.isPending}
+            onRequestInspection={async ({ mode, dateTime, note }) => {
+              if (!user) {
+                dispatch(
+                  addToast({
+                    title: 'Sign in required',
+                    description: 'Please sign in as a Seeker to request an inspection.',
+                    tone: 'info',
+                  }),
+                )
+                navigate({ to: '/login' })
+                return
+              }
+              if (user.role !== 'seeker') {
+                dispatch(
+                  addToast({
+                    title: 'Seeker account required',
+                    description: 'Only seeker accounts can book property inspections.',
+                    tone: 'info',
+                  }),
+                )
+                return
+              }
+              const scheduledAtIso = new Date(dateTime).toISOString()
+              try {
+                await createSeekerInspection.mutateAsync({
+                  listing_id: listing.id,
+                  mode,
+                  scheduled_at: scheduledAtIso,
+                  notes: note.trim() || undefined,
+                })
+                navigate({ to: '/inspections' })
+              } catch {
+                // Mutation hook surfaces error toast
+              }
             }}
             onInquire={() => navigate({ to: '/inbox' })}
             onReport={() => setReportOpen(true)}

@@ -5,7 +5,9 @@ import { FormField } from '@/components/shared/FormField'
 import { PageContainer } from '@/components/shared/PageContainer'
 import { Button } from '@/components/ui/Button'
 import { Divider } from '@/components/ui/Divider'
+import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { Select } from '@/components/ui/Select'
 import { mapProfileDtoToDomain } from '@/features/listings/api/mappers'
 import {
   UseForgotAgentPasswordMutation,
@@ -41,7 +43,8 @@ export default function AuthView() {
   const dispatch = useAppDispatch()
 
   const [mode, setMode] = useState<AuthMode>(isSignupPath ? 'signup' : 'login')
-  const [selectedRole, setSelectedRole] = useState<AccountRole>('seeker')
+  const [selectedRole, setSelectedRole] = useState<AccountRole | ''>('')
+  const [roleError, setRoleError] = useState<string | undefined>(undefined)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -125,6 +128,19 @@ export default function AuthView() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!selectedRole) {
+      setRoleError('Please select an account type to continue.')
+      dispatch(
+        addToast({
+          title: 'Account type required',
+          description: 'Please select whether you are a Seeker, Agent, or Landlord.',
+          tone: 'danger',
+        }),
+      )
+      return
+    }
+    setRoleError(undefined)
 
     try {
       if (mode === 'login') {
@@ -258,6 +274,10 @@ export default function AuthView() {
 
   const handleResendCode = async () => {
     if (!email.trim()) return
+    if (!selectedRole) {
+      setRoleError('Please select an account type first.')
+      return
+    }
     try {
       const payload = { email: email.trim() }
       if (selectedRole === 'seeker') {
@@ -289,53 +309,113 @@ export default function AuthView() {
   }
 
   return (
-    <PageContainer className="py-12 flex justify-center">
-      <Card variant="elevated" padding="lg" className="w-full max-w-md space-y-5">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-            Oruvia — Your path to a roof
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-ink-900">{headingByMode[mode]}</h1>
-          <p className="mt-1 text-xs text-ink-500">{subtitleByMode[mode]}</p>
-        </div>
-
-        {/* Role Selector */}
-        <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-700">
-            Account type
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {(['seeker', 'agent', 'landlord'] as AccountRole[]).map((role) => (
-              <button
-                key={role}
-                type="button"
-                onClick={() => setSelectedRole(role)}
-                className={`rounded-[var(--radius-sm)] border py-2.5 text-xs font-semibold capitalize transition-colors cursor-pointer ${
-                  selectedRole === role
-                    ? 'border-ink-900 bg-ink-900 text-surface'
-                    : 'border-line bg-surface text-ink-700 hover:border-ink-900'
-                }`}
-              >
-                {role}
-              </button>
-            ))}
+    <PageContainer className="py-8 sm:py-12 flex justify-center">
+      <Card
+        variant="elevated"
+        padding="lg"
+        className={`w-full space-y-6 border border-line/80 transition-all ${
+          mode === 'signup' ? 'max-w-lg' : 'max-w-md'
+        }`}
+      >
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-600">
+            <Icon name="shield" size={13} />
+            <span>Oruvia — Your path to a roof</span>
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-ink-900">
+              {headingByMode[mode]}
+            </h1>
+            <p className="mt-1 text-xs leading-relaxed text-ink-500">{subtitleByMode[mode]}</p>
           </div>
         </div>
 
+        {mode === 'login' || mode === 'signup' ? (
+          <div className="grid grid-cols-2 rounded-[var(--radius-sm)] bg-surface-muted p-1 border border-line/60">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login')
+                navigate({ to: '/login' })
+              }}
+              className={`rounded-[6px] py-2 text-xs font-semibold transition-all cursor-pointer ${
+                mode === 'login'
+                  ? 'bg-surface text-ink-900 shadow-xs'
+                  : 'text-ink-500 hover:text-ink-900'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup')
+                navigate({ to: '/signup' })
+              }}
+              className={`rounded-[6px] py-2 text-xs font-semibold transition-all cursor-pointer ${
+                mode === 'signup'
+                  ? 'bg-surface text-ink-900 shadow-xs'
+                  : 'text-ink-500 hover:text-ink-900'
+              }`}
+            >
+              Create Account
+            </button>
+          </div>
+        ) : null}
+
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Role Selector Dropdown */}
+          <FormField label="Account Type" required error={roleError}>
+            {({ id, hasError }) => (
+              <Select
+                id={id}
+                value={selectedRole}
+                placeholder="Select account type"
+                hasError={hasError}
+                onChange={(e) => {
+                  setSelectedRole(e.target.value as AccountRole)
+                  setRoleError(undefined)
+                }}
+                options={[
+                  { value: 'seeker', label: 'Property Seeker — Rent or buy homes' },
+                  { value: 'agent', label: 'Real Estate Agent — Licensed lister' },
+                  { value: 'landlord', label: 'Direct Landlord — Property owner' },
+                ]}
+                required
+              />
+            )}
+          </FormField>
+
           {mode === 'signup' ? (
-            <FormField label="Full Name" required>
-              {({ id }) => (
-                <Input
-                  id={id}
-                  autoComplete="name"
-                  placeholder="Enter your full name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                />
-              )}
-            </FormField>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Full Name" required>
+                {({ id }) => (
+                  <Input
+                    id={id}
+                    leftIcon="user"
+                    autoComplete="name"
+                    placeholder="Enter your full name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    required
+                  />
+                )}
+              </FormField>
+
+              <FormField label="Phone Number">
+                {({ id }) => (
+                  <Input
+                    id={id}
+                    type="tel"
+                    leftIcon="phone"
+                    autoComplete="tel"
+                    placeholder="+234 800 000 0000"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                )}
+              </FormField>
+            </div>
           ) : null}
 
           <FormField label="Email Address" required>
@@ -355,24 +435,12 @@ export default function AuthView() {
 
           {mode === 'signup' ? (
             <>
-              <FormField label="Phone Number">
-                {({ id }) => (
-                  <Input
-                    id={id}
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="+234 800 000 0000"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                )}
-              </FormField>
-
               {selectedRole === 'seeker' ? (
                 <FormField label="Preferred Location">
                   {({ id }) => (
                     <Input
                       id={id}
+                      leftIcon="location"
                       placeholder="e.g. Abeokuta, Ogun"
                       value={preferredLocation}
                       onChange={(e) => setPreferredLocation(e.target.value)}
@@ -382,35 +450,40 @@ export default function AuthView() {
               ) : null}
 
               {selectedRole === 'agent' || selectedRole === 'landlord' ? (
-                <>
-                  <FormField label="WhatsApp Number">
-                    {({ id }) => (
-                      <Input
-                        id={id}
-                        type="tel"
-                        placeholder="+234 800 000 0000"
-                        value={whatsappNumber}
-                        onChange={(e) => setWhatsappNumber(e.target.value)}
-                      />
-                    )}
-                  </FormField>
+                <div className="space-y-4 rounded-[var(--radius-sm)] border border-line/70 bg-surface-muted/40 p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-ink-600">
+                    {selectedRole === 'agent' ? 'Agent Details' : 'Landlord Details'}
+                  </p>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <FormField label="WhatsApp Number">
+                      {({ id }) => (
+                        <Input
+                          id={id}
+                          type="tel"
+                          placeholder="+234 800 000 0000"
+                          value={whatsappNumber}
+                          onChange={(e) => setWhatsappNumber(e.target.value)}
+                        />
+                      )}
+                    </FormField>
 
-                  <FormField
-                    label={selectedRole === 'agent' ? 'Agency Name' : 'Company Name'}
-                  >
-                    {({ id }) => (
-                      <Input
-                        id={id}
-                        placeholder={
-                          selectedRole === 'agent'
-                            ? 'e.g. Bakare Realty'
-                            : 'e.g. Nwosu Estates'
-                        }
-                        value={agencyOrCompany}
-                        onChange={(e) => setAgencyOrCompany(e.target.value)}
-                      />
-                    )}
-                  </FormField>
+                    <FormField
+                      label={selectedRole === 'agent' ? 'Agency Name' : 'Company Name'}
+                    >
+                      {({ id }) => (
+                        <Input
+                          id={id}
+                          placeholder={
+                            selectedRole === 'agent'
+                              ? 'e.g. Bakare Realty'
+                              : 'e.g. Nwosu Estates'
+                          }
+                          value={agencyOrCompany}
+                          onChange={(e) => setAgencyOrCompany(e.target.value)}
+                        />
+                      )}
+                    </FormField>
+                  </div>
 
                   {selectedRole === 'agent' ? (
                     <FormField label="Practice License Number (optional)">
@@ -439,7 +512,7 @@ export default function AuthView() {
                       />
                     )}
                   </FormField>
-                </>
+                </div>
               ) : null}
             </>
           ) : null}
@@ -493,8 +566,9 @@ export default function AuthView() {
           ) : null}
 
           <Button type="submit" variant="primary" size="lg" fullWidth loading={isSubmitting}>
-            {mode === 'login' && `Sign in as ${selectedRole}`}
-            {mode === 'signup' && `Create ${selectedRole} account`}
+            {mode === 'login' && (selectedRole ? `Sign in as ${selectedRole}` : 'Sign in')}
+            {mode === 'signup' &&
+              (selectedRole ? `Create ${selectedRole} account` : 'Create account')}
             {mode === 'verify-email' && 'Verify Email'}
             {mode === 'forgot-password' && 'Send Reset Code'}
             {mode === 'reset-password' && 'Update Password'}

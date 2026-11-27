@@ -39,8 +39,8 @@ import {
   UseGetSeekerMeQuery,
 } from '@/services/queries'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { useFavorites } from '@/hooks/useFavorites'
 import { updateUserProfile } from '@/store/slices/authSlice'
-import { toggleSavedListing } from '@/store/slices/uiSlice'
 import { performFullLogout } from '@/utils/logout'
 import { showOruviaToast } from '@/utils/toast'
 
@@ -98,7 +98,7 @@ export default function ProfileView() {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const authUser = useAppSelector((state) => state.auth.user)
-  const savedIds = useAppSelector((state) => state.ui.savedListingIds)
+  const { savedIds, removeFavorite } = useFavorites()
   const isOwnProfile = Boolean(authUser && authUser.id === userId)
 
   const { seekerMeData } = UseGetSeekerMeQuery(isOwnProfile && authUser?.role === 'seeker')
@@ -1071,7 +1071,9 @@ export default function ProfileView() {
                   key={listing.id}
                   listing={listing}
                   isSaved
-                  onToggleSave={(id) => dispatch(toggleSavedListing(id))}
+                  onToggleSave={(id) => {
+                    void removeFavorite(id)
+                  }}
                   onSelect={(id) =>
                     navigate({ to: '/listing/$listingId', params: { listingId: id } })
                   }

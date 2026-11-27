@@ -107,6 +107,10 @@ export const uiSlice = createSlice({
       }
       persistSavedListings(state.savedListingIds)
     },
+    setSavedListings(state, action: PayloadAction<string[]>) {
+      state.savedListingIds = action.payload
+      persistSavedListings(state.savedListingIds)
+    },
     resetUiSession(state) {
       state.activeModal = null
       state.mobileSearchOpen = false
@@ -134,6 +138,7 @@ export const {
   setMapView,
   setPendingIntent,
   toggleSavedListing,
+  setSavedListings,
   resetUiSession,
 } = uiSlice.actions
 

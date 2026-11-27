@@ -10,6 +10,8 @@ import { EmptyStateCard } from '@/components/cards/EmptyStateCard'
 import { SectionCard } from '@/components/cards/SectionCard'
 import { StatCard } from '@/components/cards/StatCard'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { CurrencyInput } from '@/components/shared/CurrencyInput'
+import { FormField } from '@/components/shared/FormField'
 import { KycRequiredModal } from '@/components/shared/KycRequiredModal'
 import { PageContainer } from '@/components/shared/PageContainer'
 import { PriceTag } from '@/components/shared/PriceTag'
@@ -17,8 +19,10 @@ import { SectionHeader } from '@/components/shared/SectionHeader'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { Switch } from '@/components/ui/Switch'
 import { AMENITIES_CATALOG } from '@/lib/constants'
 import { formatNaira } from '@/lib/formatters'
 import { mapPropertyListingDtoToDomain } from '@/features/listings/api/mappers'
@@ -26,7 +30,9 @@ import {
   UseDeleteAgentListingMutation,
   UseDeleteLandlordListingMutation,
   UseUpdateAgentListingAvailabilityMutation,
+  UseUpdateAgentListingInspectionOptionsMutation,
   UseUpdateLandlordListingAvailabilityMutation,
+  UseUpdateLandlordListingInspectionOptionsMutation,
 } from '@/services/mutations'
 import {
   UseGetAgentKycQuery,
@@ -47,6 +53,41 @@ export default function DashboardView() {
   const [deleteTarget, setDeleteTarget] = useState<Listing | null>(null)
   const [viewTarget, setViewTarget] = useState<Listing | null>(null)
   const [kycModalOpen, setKycModalOpen] = useState(false)
+  const [inspectionOptionsTarget, setInspectionOptionsTarget] = useState<Listing | null>(null)
+  const [optPhysical, setOptPhysical] = useState(true)
+  const [optVirtual, setOptVirtual] = useState(true)
+  const [optFee, setOptFee] = useState(0)
+  const [optNotes, setOptNotes] = useState('')
+
+  const updateAgentInspectionOptions = UseUpdateAgentListingInspectionOptionsMutation()
+  const updateLandlordInspectionOptions = UseUpdateLandlordListingInspectionOptionsMutation()
+
+  const handleSaveInspectionOptions = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!inspectionOptionsTarget) return
+    const payload = {
+      physical_enabled: optPhysical,
+      virtual_enabled: optVirtual,
+      inspection_fee: optFee,
+      inspection_notes: optNotes.trim() || undefined,
+    }
+    try {
+      if (isLandlord) {
+        await updateLandlordInspectionOptions.mutateAsync({
+          id: inspectionOptionsTarget.id,
+          payload,
+        })
+      } else {
+        await updateAgentInspectionOptions.mutateAsync({
+          id: inspectionOptionsTarget.id,
+          payload,
+        })
+      }
+      setInspectionOptionsTarget(null)
+    } catch {
+      // Handled by mutation toast
+    }
+  }
 
   const { agentKycData } = UseGetAgentKycQuery(isAgent && !!user)
   const { landlordKycData } = UseGetLandlordKycQuery(isLandlord && !!user)
@@ -260,6 +301,14 @@ export default function DashboardView() {
         subtitle="Manage your published properties, availability status, and verification progress."
         action={
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="md"
+              leftIcon="calendar"
+              onClick={() => navigate({ to: '/dashboard/inspections' })}
+            >
+              Inspections
+            </Button>
             <Button
               variant="outline"
               size="md"
@@ -480,11 +529,26 @@ export default function DashboardView() {
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="outline"
+                  leftIcon="calendar"
+                  onClick={() => {
+                    const target = viewTarget
+                    setViewTarget(null)
+                    setInspectionOptionsTarget(target)
+                    setOptPhysical(true)
+                    setOptVirtual(true)
+                    setOptFee(0)
+                    setOptNotes('')
+                  }}
+                >
+                  Inspection Options
+                </Button>
+                <Button
+                  variant="outline"
                   leftIcon="chevronRight"
                   onClick={() => {
                     const id = viewTarget.id
                     setViewTarget(null)
-                    navigate({ to: '/listings/$listingId', params: { listingId: id } })
+                    navigate({ to: '/listing/$listingId', params: { listingId: id } })
                   }}
                 >
                   Public Page
@@ -609,6 +673,55 @@ export default function DashboardView() {
             ) : null}
           </div>
         ) : null}
+      </Modal>
+
+      <Modal
+        open={Boolean(inspectionOptionsTarget)}
+        onClose={() => setInspectionOptionsTarget(null)}
+        title="Listing Inspection Options"
+        description={inspectionOptionsTarget?.title}
+        size="sm"
+      >
+        <form onSubmit={handleSaveInspectionOptions} className="space-y-4">
+          <div className="flex items-center justify-between rounded-[var(--radius-sm)] border border-line p-3">
+            <span className="text-xs font-semibold text-ink-900">Allow Physical Visits</span>
+            <Switch checked={optPhysical} onCheckedChange={setOptPhysical} />
+          </div>
+          <div className="flex items-center justify-between rounded-[var(--radius-sm)] border border-line p-3">
+            <span className="text-xs font-semibold text-ink-900">Allow Live Video Tours</span>
+            <Switch checked={optVirtual} onCheckedChange={setOptVirtual} />
+          </div>
+          <FormField label="Listing Inspection Fee (₦)">
+            {({ id }) => (
+              <CurrencyInput id={id} value={optFee} onValueChange={setOptFee} />
+            )}
+          </FormField>
+          <FormField label="Special Inspection Notes (optional)">
+            {({ id }) => (
+              <Input
+                id={id}
+                placeholder="e.g. Gate pass required at estate entrance"
+                value={optNotes}
+                onChange={(e) => setOptNotes(e.target.value)}
+              />
+            )}
+          </FormField>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setInspectionOptionsTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={
+                updateAgentInspectionOptions.isPending ||
+                updateLandlordInspectionOptions.isPending
+              }
+            >
+              Save Options
+            </Button>
+          </div>
+        </form>
       </Modal>
     </PageContainer>
   )

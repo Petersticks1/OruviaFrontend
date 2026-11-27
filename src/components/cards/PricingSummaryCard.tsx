@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Card } from './Card'
 import { PriceTag } from '@/components/shared/PriceTag'
 import { VerifiedBadge } from '@/components/shared/VerifiedBadge'
@@ -10,10 +10,12 @@ import { Rating } from '@/components/ui/Rating'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
 import { formatNaira } from '@/lib/formatters'
+import { UseGetListingInspectionSlotsQuery } from '@/services/queries'
 import type { InspectionMode, Listing } from '@/types/domain'
 
 export interface PricingSummaryCardProps {
   listing: Listing
+  isRequestingInspection?: boolean
   onRequestInspection?: (payload: {
     mode: InspectionMode
     dateTime: string
@@ -26,6 +28,7 @@ export interface PricingSummaryCardProps {
 
 export function PricingSummaryCard({
   listing,
+  isRequestingInspection = false,
   onRequestInspection,
   onInquire,
   onReport,
@@ -38,6 +41,38 @@ export function PricingSummaryCard({
     return tomorrow.toISOString().slice(0, 16)
   })
   const [note, setNote] = useState('')
+
+  const { listingInspectionSlotsData, listingInspectionSlotsIsLoading } =
+    UseGetListingInspectionSlotsQuery(listing.slug || listing.id)
+
+  const availableSlots = useMemo(() => {
+    const raw = listingInspectionSlotsData?.data
+    if (!raw) return []
+    const flat = raw.slots ?? raw.days?.flatMap((d) => d.slots ?? []) ?? []
+    return flat
+      .filter((s) => s.available !== false)
+      .map((s) => {
+        const utc = s.start_at_utc || s.start_at || ''
+        const watDisplay =
+          s.start_at_wat ||
+          (utc
+            ? new Date(utc).toLocaleString('en-NG', {
+                timeZone: 'Africa/Lagos',
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            : s.label || '')
+        return { utc, label: s.label || watDisplay }
+      })
+      .filter((s) => Boolean(s.utc))
+  }, [listingInspectionSlotsData])
+
+  const selectedSlotUtc = availableSlots.some((s) => s.utc === dateTime)
+    ? dateTime
+    : (availableSlots[0]?.utc ?? dateTime)
 
   const serviceCharge = listing.serviceCharge ?? 0
   const cautionFee = listing.cautionFee ?? 0
@@ -109,21 +144,51 @@ export function PricingSummaryCard({
         </div>
 
         <div className="p-3 space-y-2.5">
-          <div>
-            <label
-              htmlFor={`inspection-dt-${listing.id}`}
-              className="block text-[11px] font-bold uppercase tracking-wider text-ink-700"
-            >
-              Preferred Date & Time
-            </label>
-            <Input
-              id={`inspection-dt-${listing.id}`}
-              type="datetime-local"
-              value={dateTime}
-              onChange={(e) => setDateTime(e.target.value)}
-              className="mt-1 h-9 text-xs"
-            />
-          </div>
+          {listingInspectionSlotsIsLoading ? (
+            <Skeleton className="h-16 w-full" />
+          ) : availableSlots.length > 0 ? (
+            <div>
+              <p className="block text-[11px] font-bold uppercase tracking-wider text-ink-700 mb-1.5">
+                Available Slots (WAT)
+              </p>
+              <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
+                {availableSlots.slice(0, 12).map((slot) => {
+                  const active = selectedSlotUtc === slot.utc
+                  return (
+                    <button
+                      key={slot.utc}
+                      type="button"
+                      onClick={() => setDateTime(slot.utc)}
+                      className={cn(
+                        'rounded-[var(--radius-sm)] border px-2 py-1.5 text-[11px] font-medium text-left transition cursor-pointer',
+                        active
+                          ? 'border-brand-500 bg-brand-50 text-brand-700 font-semibold'
+                          : 'border-line bg-surface text-ink-700 hover:border-ink-500',
+                      )}
+                    >
+                      {slot.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ) : (
+            <div>
+              <label
+                htmlFor={`inspection-dt-${listing.id}`}
+                className="block text-[11px] font-bold uppercase tracking-wider text-ink-700"
+              >
+                Preferred Date & Time
+              </label>
+              <Input
+                id={`inspection-dt-${listing.id}`}
+                type="datetime-local"
+                value={dateTime}
+                onChange={(e) => setDateTime(e.target.value)}
+                className="mt-1 h-9 text-xs"
+              />
+            </div>
+          )}
           <div>
             <label
               htmlFor={`inspection-note-${listing.id}`}
@@ -148,7 +213,15 @@ export function PricingSummaryCard({
         size="lg"
         fullWidth
         leftIcon="calendar"
-        onClick={() => onRequestInspection?.({ mode, dateTime, note })}
+        loading={isRequestingInspection}
+        disabled={isRequestingInspection}
+        onClick={() =>
+          onRequestInspection?.({
+            mode,
+            dateTime: selectedSlotUtc,
+            note,
+          })
+        }
       >
         Request inspection
       </Button>

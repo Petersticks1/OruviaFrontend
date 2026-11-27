@@ -514,3 +514,202 @@ export const InspectionModeEnum = {
 } as const
 
 export type InspectionModeType = (typeof InspectionModeEnum)[keyof typeof InspectionModeEnum]
+
+// ── Inspection DTOs & Payloads ────────────────────────────────────────────────
+
+export interface ListingInspectionSlotsParams {
+  from?: string
+  to?: string
+}
+
+export interface InspectionSlotDto {
+  start_at?: string
+  end_at?: string
+  start_at_utc?: string
+  end_at_utc?: string
+  start_at_wat?: string
+  end_at_wat?: string
+  date?: string
+  label?: string
+  available?: boolean
+}
+
+export interface ListingInspectionSlotsResponseDto {
+  listing_id?: string
+  timezone?: string
+  inspection_fee?: number
+  physical_enabled?: boolean
+  virtual_enabled?: boolean
+  slots?: InspectionSlotDto[]
+  days?: Array<{
+    date: string
+    slots: InspectionSlotDto[]
+  }>
+}
+
+export interface InspectionTimelineEventDto {
+  id?: string
+  event?: string
+  status?: string
+  actor_role?: string
+  note?: string | null
+  reason?: string | null
+  created_at?: string
+}
+
+export interface InspectionDto {
+  id: string
+  listing_id: string
+  listing?: {
+    id: string
+    slug?: string
+    title: string
+    area?: string
+    address?: string
+    city?: { name?: string } | string
+    state?: { name?: string } | string
+    images?: string[]
+  }
+  seeker_id?: string
+  seeker?: {
+    id: string
+    full_name?: string
+    phone?: string
+    email?: string
+  }
+  lister_id?: string
+  lister?: {
+    id: string
+    full_name?: string
+    role?: string
+    account_type?: string
+    phone?: string
+  }
+  mode?: 'physical' | 'virtual'
+  inspection_type?: 'physical' | 'virtual'
+  status: string
+  scheduled_at: string
+  proposed_at?: string | null
+  reschedule_proposed_at?: string | null
+  reschedule_reason?: string | null
+  reschedule_proposed_by?: string | null
+  notes?: string | null
+  note?: string | null
+  decline_reason?: string | null
+  cancel_reason?: string | null
+  meeting_link?: string | null
+  meeting_platform?: string | null
+  meeting_instructions?: string | null
+  inspection_fee?: number | null
+  fee_status?: 'pending' | 'paid' | 'waived' | 'refunded' | string | null
+  timeline?: InspectionTimelineEventDto[]
+  events?: InspectionTimelineEventDto[]
+  created_at?: string
+  updated_at?: string
+}
+
+export interface InspectionsQueryParams {
+  status?: string
+  mode?: string
+  listing_id?: string
+}
+
+export interface CreateSeekerInspectionPayload {
+  listing_id: string
+  mode: 'physical' | 'virtual'
+  scheduled_at: string
+  notes?: string
+}
+
+export interface RescheduleInspectionPayload {
+  scheduled_at: string
+  reason?: string
+}
+
+export interface InspectionReasonPayload {
+  reason?: string
+}
+
+export interface InspectionSettingsDto {
+  physical_enabled?: boolean
+  virtual_enabled?: boolean
+  slot_duration_minutes?: number
+  default_duration_minutes?: number
+  buffer_minutes?: number
+  min_notice_hours?: number
+  max_advance_days?: number
+  default_inspection_fee?: number
+  auto_confirm?: boolean
+  instructions?: string | null
+}
+
+export interface InspectionAvailabilityWindowDto {
+  id?: string
+  day_of_week: number
+  start_time: string
+  end_time: string
+  is_active?: boolean
+}
+
+export interface UpdateInspectionAvailabilityPayload {
+  windows: InspectionAvailabilityWindowDto[]
+}
+
+export interface InspectionBlockedDateDto {
+  id: string
+  blocked_date?: string
+  date?: string
+  reason?: string | null
+  created_at?: string
+}
+
+export interface CreateBlockedDatePayload {
+  blocked_date: string
+  reason?: string
+}
+
+export interface UpdateListingInspectionOptionsPayload {
+  physical_enabled?: boolean
+  virtual_enabled?: boolean
+  inspection_fee?: number
+  inspection_notes?: string
+}
+
+export interface UpdateVirtualDetailsPayload {
+  meeting_link: string
+  meeting_platform?: string
+  meeting_instructions?: string
+}
+
+export interface UpdateInspectionFeePayload {
+  inspection_fee: number
+  fee_status?: 'pending' | 'paid' | 'waived' | 'refunded'
+  note?: string
+}
+
+// ── Favorites / Wishlist DTOs & Payloads ──────────────────────────────────────
+
+export type FavoriteAvailabilityStatus = 'available' | 'rented' | 'sold' | 'unavailable'
+
+export interface SeekerFavoritesQueryParams {
+  availability_status?: FavoriteAvailabilityStatus
+  page?: number
+  per_page?: number
+}
+
+export interface FavoriteListingPayload {
+  listing_id: string
+}
+
+export interface FavoriteMutationResultDto {
+  listing_id: string
+  is_favorited: boolean
+  favorites_count: number
+  favorited_at?: string | null
+}
+
+export interface FavoriteListingItemDto extends Partial<PropertyListingDto> {
+  listing_id?: string
+  favorited_at?: string
+  listing?: PropertyListingDto
+}

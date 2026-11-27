@@ -14,6 +14,7 @@ import {
   mapPropertyListingDtoToDomain,
 } from '@/features/listings/api/mappers'
 import { ListingsMap } from '@/features/listings/components/ListingsMap'
+import { useFavorites } from '@/hooks/useFavorites'
 import { UseGetMarketplaceListingsQuery } from '@/services/queries'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
@@ -21,13 +22,13 @@ import {
   setListingTypeFilter,
   setVirtualTourOnlyFilter,
 } from '@/store/slices/searchFiltersSlice'
-import { addToast, toggleMapView, toggleSavedListing } from '@/store/slices/uiSlice'
+import { toggleMapView } from '@/store/slices/uiSlice'
 
 export default function ExploreView() {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const filters = useAppSelector((state) => state.searchFilters)
-  const savedIds = useAppSelector((state) => state.ui.savedListingIds)
+  const { savedIds, toggleFavorite } = useFavorites()
   const mapView = useAppSelector((state) => state.ui.mapView)
   const [visibleCount, setVisibleCount] = useState(8)
 
@@ -44,17 +45,7 @@ export default function ExploreView() {
   const visibleListings = listings.slice(0, visibleCount)
 
   const handleToggleSave = (listingId: string) => {
-    const wasSaved = savedIds.includes(listingId)
-    dispatch(toggleSavedListing(listingId))
-    dispatch(
-      addToast({
-        title: wasSaved ? 'Removed from Saved Wishlists' : 'Saved to Wishlist',
-        description: wasSaved
-          ? 'Property removed from your shortlist.'
-          : 'View your shortlisted homes anytime in Saved.',
-        tone: 'success',
-      }),
-    )
+    void toggleFavorite(listingId)
   }
 
   return (

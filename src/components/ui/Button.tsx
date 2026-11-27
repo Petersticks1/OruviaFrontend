@@ -9,7 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-gradient-brand text-surface shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-hover)]',
+        primary:
+          'bg-brand-500 text-surface shadow-[var(--shadow-card)] hover:bg-brand-600 hover:shadow-[var(--shadow-hover)]',
         secondary:
           'border border-ink-900 bg-surface text-ink-900 hover:bg-surface-muted',
         outline:

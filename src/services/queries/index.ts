@@ -23,6 +23,27 @@ import {
   UseGetLandlordListingsQuery,
   UseGetLandlordListingByIdQuery,
 } from './listing'
+import {
+  QUERY_KEYS as INSPECTION_QUERY_KEYS,
+  UseGetListingInspectionSlotsQuery,
+  UseGetSeekerInspectionsQuery,
+  UseGetSeekerInspectionByIdQuery,
+  UseGetAgentInspectionSettingsQuery,
+  UseGetAgentInspectionAvailabilityQuery,
+  UseGetAgentInspectionBlockedDatesQuery,
+  UseGetAgentInspectionsQuery,
+  UseGetAgentInspectionByIdQuery,
+  UseGetLandlordInspectionSettingsQuery,
+  UseGetLandlordInspectionAvailabilityQuery,
+  UseGetLandlordInspectionBlockedDatesQuery,
+  UseGetLandlordInspectionsQuery,
+  UseGetLandlordInspectionByIdQuery,
+} from './inspection'
+
+import {
+  QUERY_KEYS as FAVORITES_QUERY_KEYS,
+  UseGetSeekerFavoritesQuery,
+} from './favorites'
 
 export const QUERY_KEYS = {
   ...SEEKER_QUERY_KEYS,
@@ -30,6 +51,8 @@ export const QUERY_KEYS = {
   ...LANDLORD_QUERY_KEYS,
   ...MARKETPLACE_QUERY_KEYS,
   ...LISTING_QUERY_KEYS,
+  ...INSPECTION_QUERY_KEYS,
+  ...FAVORITES_QUERY_KEYS,
 } as const
 
 export {
@@ -38,6 +61,8 @@ export {
   LANDLORD_QUERY_KEYS,
   MARKETPLACE_QUERY_KEYS,
   LISTING_QUERY_KEYS,
+  INSPECTION_QUERY_KEYS,
+  FAVORITES_QUERY_KEYS,
   UseGetSeekerMeQuery,
   UseGetAgentMeQuery,
   UseGetAgentKycQuery,
@@ -51,4 +76,18 @@ export {
   UseGetAgentListingByIdQuery,
   UseGetLandlordListingsQuery,
   UseGetLandlordListingByIdQuery,
+  UseGetListingInspectionSlotsQuery,
+  UseGetSeekerInspectionsQuery,
+  UseGetSeekerInspectionByIdQuery,
+  UseGetAgentInspectionSettingsQuery,
+  UseGetAgentInspectionAvailabilityQuery,
+  UseGetAgentInspectionBlockedDatesQuery,
+  UseGetAgentInspectionsQuery,
+  UseGetAgentInspectionByIdQuery,
+  UseGetLandlordInspectionSettingsQuery,
+  UseGetLandlordInspectionAvailabilityQuery,
+  UseGetLandlordInspectionBlockedDatesQuery,
+  UseGetLandlordInspectionsQuery,
+  UseGetLandlordInspectionByIdQuery,
+  UseGetSeekerFavoritesQuery,
 }
