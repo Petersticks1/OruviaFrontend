@@ -315,11 +315,7 @@ export default function VerifyView() {
     url: string
     isPdf: boolean
   } | null>(null)
-  const [pdfPreviewImgFailed, setPdfPreviewImgFailed] = useState(false)
-
-  useEffect(() => {
-    setPdfPreviewImgFailed(false)
-  }, [previewDoc?.url])
+  const [pdfPreviewFailedUrl, setPdfPreviewFailedUrl] = useState<string | null>(null)
 
   const kycInfo = isLandlord ? landlordKycData?.data : agentKycData?.data
   const isLoading = isLandlord ? landlordKycIsLoading : agentKycIsLoading
@@ -597,6 +593,8 @@ export default function VerifyView() {
 
           {(isVerified || isPendingReview) && kycInfo?.kyc_submission ? (
             <SectionCard
+              collapsible
+              defaultOpen={false}
               title="Submitted KYC Details & Documents"
               subtitle={
                 isVerified
@@ -994,13 +992,13 @@ export default function VerifyView() {
             {previewDoc.isPdf ? (
               (() => {
                 const cloudinaryPdfImg = getCloudinaryPdfPreviewImageUrl(previewDoc.url)
-                if (cloudinaryPdfImg && !pdfPreviewImgFailed) {
+                if (cloudinaryPdfImg && pdfPreviewFailedUrl !== previewDoc.url) {
                   return (
                     <div className="w-full space-y-2">
                       <img
                         src={cloudinaryPdfImg}
                         alt={`${previewDoc.title} preview`}
-                        onError={() => setPdfPreviewImgFailed(true)}
+                        onError={() => setPdfPreviewFailedUrl(previewDoc.url)}
                         className="max-h-[70vh] w-full rounded-[var(--radius-sm)] border border-line object-contain bg-surface-muted"
                       />
                       <p className="text-center text-[11px] text-ink-500">
