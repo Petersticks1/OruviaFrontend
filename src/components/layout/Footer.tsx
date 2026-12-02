@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
+import oruviaLogoTaglineUrl from '@/assets/Oruvia-Assets-v2/logo-tagline.svg'
 import { Icon } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 
@@ -91,10 +92,14 @@ export function Footer() {
      
 
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-line pt-6 text-xs text-ink-500 sm:flex-row">
-          <p>
-            © {CURRENT_YEAR} Oruvia (òrùlé + via — “your path to a roof”). Built for
-            Nigeria.
-          </p>
+          <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
+            <img
+              src={oruviaLogoTaglineUrl}
+              alt="Oruvia — Your path to a roof"
+              className="h-7 w-auto object-contain"
+            />
+            <p>© {CURRENT_YEAR} Oruvia.</p>
+          </div>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1 font-medium text-ink-900">
               <Icon name="globe" size={15} /> English (NG)

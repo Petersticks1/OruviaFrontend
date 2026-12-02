@@ -1,5 +1,6 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import oruviaLogoUrl from '@/assets/Oruvia-Assets-v2/logo.svg'
 import { KycRequiredModal } from '@/components/shared/KycRequiredModal'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
@@ -14,13 +15,16 @@ import { mapProfileDtoToDomain } from '@/features/listings/api/mappers'
 import { cn } from '@/lib/cn'
 import { formatCompactNaira } from '@/lib/formatters'
 import {
+  UseGetAgentInquiryUnreadCountQuery,
   UseGetAgentKycQuery,
   UseGetAgentMeQuery,
   UseGetAgentNotificationUnreadCountQuery,
+  UseGetLandlordInquiryUnreadCountQuery,
   UseGetLandlordKycQuery,
   UseGetLandlordMeQuery,
   UseGetLandlordNotificationUnreadCountQuery,
   UseGetLocationsQuery,
+  UseGetSeekerInquiryUnreadCountQuery,
   UseGetSeekerMeQuery,
   UseGetSeekerNotificationUnreadCountQuery,
 } from '@/services/queries'
@@ -39,38 +43,11 @@ import { performFullLogout } from '@/utils/logout'
 
 function OruviaLogo() {
   return (
-    <span className="inline-flex items-center gap-2 text-brand-500">
-      <svg
-        width="30"
-        height="30"
-        viewBox="0 0 32 32"
-        fill="none"
-        aria-hidden="true"
-        className="shrink-0 text-brand-500"
-      >
-        <path
-          d="M4 15.5L16 5L28 15.5"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M8.5 14.5V25C8.5 26.1046 9.39543 27 10.5 27H21.5C22.6046 27 23.5 26.1046 23.5 25V14.5"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M13.5 27V20C13.5 18.6193 14.6193 17.5 16 17.5C17.3807 17.5 18.5 18.6193 18.5 20V27"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-      </svg>
-      <span className="text-xl font-bold tracking-tight text-brand-500">oruvia</span>
-    </span>
+    <img
+      src={oruviaLogoUrl}
+      alt="Oruvia"
+      className="h-8 w-auto shrink-0 object-contain"
+    />
   )
 }
 
@@ -120,6 +97,23 @@ export function Header() {
       : user?.role === 'agent'
         ? (agentUnreadCountData?.data?.unread_count ?? 0)
         : (seekerUnreadCountData?.data?.unread_count ?? 0)
+
+  const { seekerInquiryUnreadCountData } = UseGetSeekerInquiryUnreadCountQuery(
+    Boolean(token) && user?.role === 'seeker',
+  )
+  const { agentInquiryUnreadCountData } = UseGetAgentInquiryUnreadCountQuery(
+    Boolean(token) && user?.role === 'agent',
+  )
+  const { landlordInquiryUnreadCountData } = UseGetLandlordInquiryUnreadCountQuery(
+    Boolean(token) && user?.role === 'landlord',
+  )
+
+  const unreadInquiryCount =
+    user?.role === 'landlord'
+      ? (landlordInquiryUnreadCountData?.data?.unread_count ?? 0)
+      : user?.role === 'agent'
+        ? (agentInquiryUnreadCountData?.data?.unread_count ?? 0)
+        : (seekerInquiryUnreadCountData?.data?.unread_count ?? 0)
 
   const isLister = Boolean(user && (user.role === 'agent' || user.role === 'landlord'))
   const isListerVerified = Boolean(
@@ -400,9 +394,14 @@ export function Header() {
                     <Link
                       to="/inbox"
                       onClick={close}
-                      className="block rounded-[var(--radius-sm)] px-3 py-2 font-medium text-ink-900 hover:bg-surface-muted"
+                      className="flex items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 font-medium text-ink-900 hover:bg-surface-muted"
                     >
-                      Messages & Inquiries
+                      <span>Messages & Inquiries</span>
+                      {unreadInquiryCount > 0 ? (
+                        <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-600">
+                          {unreadInquiryCount}
+                        </span>
+                      ) : null}
                     </Link>
 
                     {user.role === 'agent' || user.role === 'landlord' ? (

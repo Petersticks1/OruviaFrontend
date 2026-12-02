@@ -1,11 +1,10 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import oruviaLogoTaglineUrl from '@/assets/Oruvia-Assets-v2/logo-tagline.svg'
 import { Card } from '@/components/cards/Card'
 import { FormField } from '@/components/shared/FormField'
 import { PageContainer } from '@/components/shared/PageContainer'
 import { Button } from '@/components/ui/Button'
-import { Divider } from '@/components/ui/Divider'
-import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { mapProfileDtoToDomain } from '@/features/listings/api/mappers'
@@ -318,10 +317,11 @@ export default function AuthView() {
         }`}
       >
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-600">
-            <Icon name="shield" size={13} />
-            <span>Oruvia — Your path to a roof</span>
-          </div>
+          <img
+            src={oruviaLogoTaglineUrl}
+            alt="Oruvia — Your path to a roof"
+            className="h-9 w-auto object-contain"
+          />
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-ink-900">
               {headingByMode[mode]}
@@ -626,7 +626,7 @@ export default function AuthView() {
           </div>
         ) : null}
 
-        <Divider label="or switch mode" />
+     
 
         <p className="text-center text-xs text-ink-700">
           {mode === 'signup' ? 'Already have an account? ' : 'New to Oruvia? '}

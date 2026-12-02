@@ -3,6 +3,11 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import type { IconName } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
+import {
+  UseGetAgentInquiryUnreadCountQuery,
+  UseGetLandlordInquiryUnreadCountQuery,
+  UseGetSeekerInquiryUnreadCountQuery,
+} from '@/services/queries'
 import { useAppSelector } from '@/store/hooks'
 
 interface NavTab {
@@ -17,6 +22,24 @@ export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const savedCount = useAppSelector((state) => state.ui.savedListingIds.length)
   const user = useAppSelector((state) => state.auth.user)
+  const token = useAppSelector((state) => state.auth.token)
+
+  const { seekerInquiryUnreadCountData } = UseGetSeekerInquiryUnreadCountQuery(
+    Boolean(token) && user?.role === 'seeker',
+  )
+  const { agentInquiryUnreadCountData } = UseGetAgentInquiryUnreadCountQuery(
+    Boolean(token) && user?.role === 'agent',
+  )
+  const { landlordInquiryUnreadCountData } = UseGetLandlordInquiryUnreadCountQuery(
+    Boolean(token) && user?.role === 'landlord',
+  )
+
+  const unreadInquiryCount =
+    user?.role === 'landlord'
+      ? (landlordInquiryUnreadCountData?.data?.unread_count ?? 0)
+      : user?.role === 'agent'
+        ? (agentInquiryUnreadCountData?.data?.unread_count ?? 0)
+        : (seekerInquiryUnreadCountData?.data?.unread_count ?? 0)
 
   const isUserLoggedIn = Boolean(user)
 
@@ -24,7 +47,12 @@ export function BottomNav() {
     ? [
         { to: '/', label: 'Explore', icon: 'search' },
         { to: '/saved', label: 'Saved', icon: 'heart', badge: savedCount || undefined },
-        { to: '/inbox', label: 'Inbox', icon: 'chat' },
+        {
+          to: '/inbox',
+          label: 'Inbox',
+          icon: 'chat',
+          badge: unreadInquiryCount || undefined,
+        },
         user?.role === 'agent' || user?.role === 'landlord'
           ? { to: '/dashboard', label: 'Dashboard', icon: 'building' }
           : { to: '/inspections', label: 'Inspections', icon: 'calendar' },

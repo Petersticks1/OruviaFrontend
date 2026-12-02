@@ -53,6 +53,32 @@ import {
   UseGetLandlordNotificationsQuery,
   UseGetLandlordNotificationUnreadCountQuery,
 } from './notification'
+import {
+  QUERY_KEYS as REVIEW_QUERY_KEYS,
+  UseGetListingReviewsQuery,
+  UseGetListerReviewsQuery,
+  UseGetSeekerReviewsQuery,
+  UseGetAgentReviewsQuery,
+  UseGetLandlordReviewsQuery,
+} from './reviews'
+import {
+  QUERY_KEYS as REPORT_QUERY_KEYS,
+  UseGetSeekerReportsQuery,
+  UseGetAgentReportsQuery,
+  UseGetLandlordReportsQuery,
+} from './reports'
+import {
+  QUERY_KEYS as INQUIRY_QUERY_KEYS,
+  UseGetSeekerInquiriesQuery,
+  UseGetSeekerInquiryUnreadCountQuery,
+  UseGetSeekerInquiryByIdQuery,
+  UseGetAgentInquiriesQuery,
+  UseGetAgentInquiryUnreadCountQuery,
+  UseGetAgentInquiryByIdQuery,
+  UseGetLandlordInquiriesQuery,
+  UseGetLandlordInquiryUnreadCountQuery,
+  UseGetLandlordInquiryByIdQuery,
+} from './inquiry&messaging'
 
 export const QUERY_KEYS = {
   ...SEEKER_QUERY_KEYS,
@@ -63,6 +89,9 @@ export const QUERY_KEYS = {
   ...INSPECTION_QUERY_KEYS,
   ...FAVORITES_QUERY_KEYS,
   ...NOTIFICATION_QUERY_KEYS,
+  ...REVIEW_QUERY_KEYS,
+  ...REPORT_QUERY_KEYS,
+  ...INQUIRY_QUERY_KEYS,
 } as const
 
 export {
@@ -74,6 +103,9 @@ export {
   INSPECTION_QUERY_KEYS,
   FAVORITES_QUERY_KEYS,
   NOTIFICATION_QUERY_KEYS,
+  REVIEW_QUERY_KEYS,
+  REPORT_QUERY_KEYS,
+  INQUIRY_QUERY_KEYS,
   UseGetSeekerMeQuery,
   UseGetAgentMeQuery,
   UseGetAgentKycQuery,
@@ -107,4 +139,21 @@ export {
   UseGetAgentNotificationUnreadCountQuery,
   UseGetLandlordNotificationsQuery,
   UseGetLandlordNotificationUnreadCountQuery,
+  UseGetListingReviewsQuery,
+  UseGetListerReviewsQuery,
+  UseGetSeekerReviewsQuery,
+  UseGetAgentReviewsQuery,
+  UseGetLandlordReviewsQuery,
+  UseGetSeekerReportsQuery,
+  UseGetAgentReportsQuery,
+  UseGetLandlordReportsQuery,
+  UseGetSeekerInquiriesQuery,
+  UseGetSeekerInquiryUnreadCountQuery,
+  UseGetSeekerInquiryByIdQuery,
+  UseGetAgentInquiriesQuery,
+  UseGetAgentInquiryUnreadCountQuery,
+  UseGetAgentInquiryByIdQuery,
+  UseGetLandlordInquiriesQuery,
+  UseGetLandlordInquiryUnreadCountQuery,
+  UseGetLandlordInquiryByIdQuery,
 }

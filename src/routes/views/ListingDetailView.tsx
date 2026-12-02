@@ -4,9 +4,11 @@ import { EmptyStateCard } from '@/components/cards/EmptyStateCard'
 import { ListerCard } from '@/components/cards/ListerCard'
 import { PricingSummaryCard } from '@/components/cards/PricingSummaryCard'
 import { SectionCard } from '@/components/cards/SectionCard'
-import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { ListingReviewsSection } from '@/components/shared/ListingReviewsSection'
 import { PageContainer } from '@/components/shared/PageContainer'
 import { RatingSummary } from '@/components/shared/RatingSummary'
+import { ReportModal } from '@/components/shared/ReportModal'
+import { StartInquiryModal } from '@/components/shared/StartInquiryModal'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { VerifiedBadge } from '@/components/shared/VerifiedBadge'
 import { Badge } from '@/components/ui/Badge'
@@ -78,6 +80,7 @@ export default function ListingDetailView() {
   const user = useAppSelector((state) => state.auth.user)
   const createSeekerInspection = UseCreateSeekerInspectionMutation()
   const [reportOpen, setReportOpen] = useState(false)
+  const [inquiryOpen, setInquiryOpen] = useState(false)
   const [photoModalOpen, setPhotoModalOpen] = useState(false)
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
   const [videoModalOpen, setVideoModalOpen] = useState(false)
@@ -428,7 +431,7 @@ export default function ListingDetailView() {
           <ListerCard
             lister={listing.lister}
             onViewProfile={(userId) => navigate({ to: '/profile/$userId', params: { userId } })}
-            onContact={() => navigate({ to: '/inbox' })}
+            onContact={() => setInquiryOpen(true)}
             onWhatsApp={
               contactPhone
                 ? () => {
@@ -439,6 +442,12 @@ export default function ListingDetailView() {
                   }
                 : undefined
             }
+          />
+
+          <ListingReviewsSection
+            listingId={listing.id}
+            fallbackRating={listing.rating}
+            fallbackCount={listing.reviewCount}
           />
         </div>
 
@@ -481,7 +490,7 @@ export default function ListingDetailView() {
                 // Mutation hook surfaces error toast
               }
             }}
-            onInquire={() => navigate({ to: '/inbox' })}
+            onInquire={() => setInquiryOpen(true)}
             onReport={() => setReportOpen(true)}
           />
         </div>
@@ -641,23 +650,20 @@ export default function ListingDetailView() {
         </Modal>
       ) : null}
 
-      <ConfirmDialog
+      <ReportModal
         open={reportOpen}
         onClose={() => setReportOpen(false)}
-        onConfirm={() => {
-          setReportOpen(false)
-          dispatch(
-            addToast({
-              title: 'Listing flagged for Trust & Safety review',
-              description: 'Our moderation team will audit this property within 2 hours.',
-              tone: 'info',
-            }),
-          )
-        }}
-        title="Report suspicious listing or inflated fees"
-        description="Is this property unavailable, misrepresented, or asking for an unverified upfront inspection fee? Oruvia moderators will investigate immediately."
-        confirmLabel="Submit report"
-        destructive
+        targetType="listing"
+        targetId={listing.id}
+        targetLabel={listing.title}
+      />
+
+      <StartInquiryModal
+        open={inquiryOpen}
+        onClose={() => setInquiryOpen(false)}
+        listingId={listing.id}
+        listingTitle={listing.title}
+        listerName={listing.lister.name}
       />
     </PageContainer>
   )

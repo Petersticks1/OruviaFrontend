@@ -47,7 +47,13 @@ describe('Architecture & Design System Guardrails', () => {
 
     for (const file of allFiles) {
       const rel = path.relative(srcDir, file).replace(/\\/g, '/')
-      if (rel === 'styles/globals.css' || rel === 'test/architecture.test.tsx') continue
+      if (
+        rel === 'styles/globals.css' ||
+        rel === 'test/architecture.test.tsx' ||
+        rel.startsWith('assets/')
+      ) {
+        continue
+      }
 
       const content = fs.readFileSync(file, 'utf-8')
       const matches = content.match(hexRegex)

@@ -7,6 +7,7 @@ import { PropertyCard } from '@/components/cards/PropertyCard'
 import { SectionCard } from '@/components/cards/SectionCard'
 import { FormField } from '@/components/shared/FormField'
 import { PageContainer } from '@/components/shared/PageContainer'
+import { ProfileReviewsAndReports } from '@/components/shared/ProfileReviewsAndReports'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -1100,6 +1101,12 @@ export default function ProfileView() {
           </div>
         </SectionCard>
       ) : null}
+
+      <ProfileReviewsAndReports
+        profileId={profile.id}
+        profileRole={profile.role}
+        isOwnProfile={isOwnProfile}
+      />
 
       {/* Full-Size Display Picture Preview Modal */}
       <Modal

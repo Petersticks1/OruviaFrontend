@@ -164,7 +164,7 @@ export default function ExploreView() {
           size="md"
           leftIcon={mapView ? 'list' : 'map'}
           onClick={() => dispatch(toggleMapView())}
-          className="rounded-full bg-ink-900 bg-none px-5 text-surface shadow-[var(--shadow-sheet)] hover:bg-ink-700"
+          className="rounded-full bg-brand-600 bg-none px-5 text-surface shadow-[var(--shadow-sheet)] hover:bg-brand-700"
         >
           {mapView ? 'Show list' : 'Show map'}
         </Button>

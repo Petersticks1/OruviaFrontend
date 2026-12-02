@@ -752,3 +752,211 @@ export interface NotificationsListResponseDto {
 export interface NotificationUnreadCountDto {
   unread_count: number
 }
+
+// ── Reviews DTOs & Payloads ───────────────────────────────────────────────────
+
+export interface ReviewsQueryParams {
+  page?: number
+  per_page?: number
+  rating?: number
+}
+
+export interface ReviewDto {
+  id: string
+  listing_id?: string
+  listing?: {
+    id: string
+    title?: string
+    slug?: string
+  }
+  seeker_id?: string
+  seeker?: {
+    id: string
+    full_name?: string
+    avatar_url?: string | null
+  }
+  reviewer?: {
+    id: string
+    full_name?: string
+    role?: string
+    avatar_url?: string | null
+  }
+  rating: number
+  title?: string | null
+  comment: string
+  reply?: string | { comment?: string; reply?: string; text?: string; created_at?: string } | null
+  lister_reply?: string | null
+  replied_at?: string | null
+  created_at: string
+  updated_at?: string
+}
+
+export interface RatingBreakdownDto {
+  average_rating?: number
+  average?: number
+  total_reviews?: number
+  total?: number
+  distribution?: Record<string, number>
+  breakdown?: Record<string, number>
+}
+
+export interface ReviewsListResponseDto {
+  reviews?: ReviewDto[]
+  items?: ReviewDto[]
+  summary?: RatingBreakdownDto
+  rating_summary?: RatingBreakdownDto
+  average_rating?: number
+  total_reviews?: number
+  pagination?: {
+    page: number
+    per_page: number
+    total: number
+  }
+}
+
+export interface CreateSeekerReviewPayload {
+  listing_id: string
+  rating: number
+  comment: string
+  title?: string
+}
+
+export interface UpdateSeekerReviewPayload {
+  rating?: number
+  comment?: string
+  title?: string
+}
+
+export interface ReplyReviewPayload {
+  reply: string
+}
+
+// ── Reports DTOs & Payloads ───────────────────────────────────────────────────
+
+export type ReportTargetType = 'listing' | 'lister'
+
+export interface ReportsQueryParams {
+  status?: string
+  target_type?: ReportTargetType
+  page?: number
+  per_page?: number
+}
+
+export interface CreateReportPayload {
+  target_type: ReportTargetType
+  target_id?: string
+  listing_id?: string
+  reason: string
+  description?: string
+}
+
+export interface ReportDto {
+  id: string
+  target_type: string
+  target_id: string
+  target_title?: string | null
+  reason: string
+  description?: string | null
+  status: string
+  resolution_note?: string | null
+  created_at: string
+  updated_at?: string
+}
+
+// ── Inquiries & Real-Time Messaging DTOs & Payloads ───────────────────────────
+
+export type InquiryStatus = 'open' | 'responded' | 'closed'
+
+export interface InquiriesQueryParams {
+  status?: InquiryStatus
+  listing_id?: string
+  unread_only?: boolean
+  page?: number
+  per_page?: number
+}
+
+export interface InquiryDetailQueryParams {
+  after?: string
+}
+
+export interface CreateSeekerInquiryPayload {
+  listing_id: string
+  message: string
+  subject?: string
+}
+
+export interface SendInquiryMessagePayload {
+  message: string
+}
+
+export interface InquiryUnreadCountDto {
+  unread_count: number
+}
+
+export interface InquiryMessageDto {
+  id: string
+  inquiry_id?: string
+  sender_id?: string
+  sender_role?: 'seeker' | 'agent' | 'landlord' | string
+  sender_name?: string
+  message?: string
+  body?: string
+  content?: string
+  is_read?: boolean
+  read_at?: string | null
+  created_at: string
+}
+
+export interface InquiryConversationDto {
+  id: string
+  listing_id?: string
+  listing?: {
+    id: string
+    slug?: string
+    title?: string
+    area?: string
+    city?: { name?: string } | string
+    images?: string[]
+  }
+  seeker_id?: string
+  seeker?: {
+    id: string
+    full_name?: string
+    email?: string
+    phone?: string
+    avatar_url?: string | null
+  }
+  lister_id?: string
+  lister_role?: 'agent' | 'landlord' | string
+  lister?: {
+    id: string
+    full_name?: string
+    role?: string
+    account_type?: string
+    phone?: string
+    whatsapp_number?: string | null
+    avatar_url?: string | null
+    is_verified?: boolean
+  }
+  subject?: string | null
+  status: InquiryStatus | string
+  unread_count?: number
+  last_message?: string | InquiryMessageDto | null
+  last_message_at?: string | null
+  whatsapp_url?: string | null
+  whatsapp_link?: string | null
+  ws_path?: string | null
+  messages?: InquiryMessageDto[]
+  created_at: string
+  updated_at?: string
+}
+
+export interface InquiriesListResponseDto {
+  inquiries?: InquiryConversationDto[]
+  items?: InquiryConversationDto[]
+  pagination?: {
+    page: number
+    per_page: number
+    total: number
+  }
+}
