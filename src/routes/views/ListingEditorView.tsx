@@ -174,6 +174,7 @@ export default function ListingEditorView() {
     watch,
     setValue,
     reset,
+    trigger,
     handleSubmit,
     formState: { errors },
   } = useForm<ListingFormValues>({
@@ -373,6 +374,85 @@ export default function ListingEditorView() {
     )
   }
 
+  const currentStep = Math.min(Math.max(draft.step ?? 0, 0), WIZARD_STEPS.length - 1)
+
+  const goToStep = (step: number) => {
+    dispatch(setDraftStep(step))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleNextStep = async () => {
+    const fieldsToValidate: Array<keyof ListingFormValues> =
+      currentStep === 0
+        ? [
+            'title',
+            'classification',
+            'property_type_id',
+            'base_price',
+            'payment_frequency',
+            'agency_fee',
+            'legal_fee',
+            'caution_fee',
+            'service_charge',
+          ]
+        : [
+            'state_id',
+            'city_id',
+            'area',
+            'address',
+            'bedrooms',
+            'bathrooms',
+            'toilets',
+            'description',
+          ]
+
+    const isValid = await trigger(fieldsToValidate)
+    if (!isValid) return
+    goToStep(Math.min(currentStep + 1, WIZARD_STEPS.length - 1))
+  }
+
+  const handlePrevStep = () => {
+    goToStep(Math.max(currentStep - 1, 0))
+  }
+
+  const handleStepClick = async (idx: number) => {
+    if (idx <= currentStep) {
+      goToStep(idx)
+      return
+    }
+    if (currentStep === 0) {
+      const step0Ok = await trigger([
+        'title',
+        'classification',
+        'property_type_id',
+        'base_price',
+        'payment_frequency',
+        'agency_fee',
+        'legal_fee',
+        'caution_fee',
+        'service_charge',
+      ])
+      if (!step0Ok) return
+    }
+    if (idx === 2) {
+      const step1Ok = await trigger([
+        'state_id',
+        'city_id',
+        'area',
+        'address',
+        'bedrooms',
+        'bathrooms',
+        'toilets',
+        'description',
+      ])
+      if (!step1Ok) {
+        goToStep(1)
+        return
+      }
+    }
+    goToStep(idx)
+  }
+
   return (
     <PageContainer narrow className="py-8 space-y-6">
       <SectionHeader
@@ -383,14 +463,34 @@ export default function ListingEditorView() {
 
       <Stepper
         steps={WIZARD_STEPS}
-        currentStep={draft.step}
-        onStepClick={(idx) => dispatch(setDraftStep(idx))}
+        currentStep={currentStep}
+        onStepClick={(idx) => {
+          void handleStepClick(idx)
+        }}
       />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {currentStep === 0 ? (
         <SectionCard
           title="1. Property Details & Naira Pricing"
           subtitle="Be transparent about base price and ancillary fees."
+          footer={
+            <>
+              <Button variant="outline" onClick={() => navigate({ to: '/dashboard' })}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                rightIcon="chevronRight"
+                onClick={() => {
+                  void handleNextStep()
+                }}
+              >
+                Next: Location & Amenities
+              </Button>
+            </>
+          }
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -558,10 +658,34 @@ export default function ListingEditorView() {
             </FormField>
           </div>
         </SectionCard>
+        ) : null}
 
+        {currentStep === 1 ? (
         <SectionCard
           title="2. Location, Rooms & Estate Amenities"
           subtitle="Select state, city, neighbourhood, and available amenities."
+          footer={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                leftIcon="chevronLeft"
+                onClick={handlePrevStep}
+              >
+                Previous
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                rightIcon="chevronRight"
+                onClick={() => {
+                  void handleNextStep()
+                }}
+              >
+                Next: Photos & Video
+              </Button>
+            </>
+          }
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label="State" required error={errors.state_id?.message}>
@@ -753,14 +877,22 @@ export default function ListingEditorView() {
             </div>
           </div>
         </SectionCard>
+        ) : null}
 
+        {currentStep === 2 ? (
         <SectionCard
           title="3. Property Photos & Video Tour"
           subtitle="Upload multiple photos from your files or camera, and select or record a walkthrough video."
           footer={
             <>
-              <Button variant="outline" onClick={() => navigate({ to: '/dashboard' })}>
-                Cancel
+              <Button
+                type="button"
+                variant="outline"
+                leftIcon="chevronLeft"
+                onClick={handlePrevStep}
+                disabled={isSubmitting || isUploadingMedia}
+              >
+                Previous
               </Button>
               <Button
                 type="submit"
@@ -808,6 +940,7 @@ export default function ListingEditorView() {
             }}
           />
         </SectionCard>
+        ) : null}
       </form>
     </PageContainer>
   )

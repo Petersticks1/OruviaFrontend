@@ -42,11 +42,14 @@ export function BottomNav() {
         : (seekerInquiryUnreadCountData?.data?.unread_count ?? 0)
 
   const isUserLoggedIn = Boolean(user)
+  const isSeeker = user?.role === 'seeker'
 
   const tabs: NavTab[] = isUserLoggedIn
     ? [
         { to: '/', label: 'Explore', icon: 'search' },
-        { to: '/saved', label: 'Saved', icon: 'heart', badge: savedCount || undefined },
+        ...(isSeeker
+          ? [{ to: '/saved', label: 'Saved', icon: 'heart' as IconName, badge: savedCount || undefined }]
+          : []),
         {
           to: '/inbox',
           label: 'Inbox',
@@ -60,17 +63,23 @@ export function BottomNav() {
       ]
     : [
         { to: '/', label: 'Explore', icon: 'search' },
-        { to: '/saved', label: 'Saved', icon: 'heart', badge: savedCount || undefined },
         { to: '/inbox', label: 'Inbox', icon: 'chat' },
         { to: '/login', label: 'Log in', icon: 'user' },
       ]
+
+  const gridColsClass =
+    tabs.length === 5
+      ? 'grid-cols-5'
+      : tabs.length === 4
+        ? 'grid-cols-4'
+        : 'grid-cols-3'
 
   return (
     <nav
       aria-label="Mobile navigation"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md md:hidden"
     >
-      <div className={cn('grid h-16', isUserLoggedIn ? 'grid-cols-5' : 'grid-cols-4')}>
+      <div className={cn('grid h-16', gridColsClass)}>
         {tabs.map((tab) => {
           const isActive =
             tab.to === '/' ? pathname === '/' : pathname.startsWith(tab.to)

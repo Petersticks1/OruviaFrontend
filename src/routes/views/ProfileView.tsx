@@ -495,7 +495,7 @@ export default function ProfileView() {
   const contactPhone = (profile.whatsappNumber || profile.phone || '').replace(/[^\d+]/g, '')
 
   return (
-    <PageContainer className="py-6 sm:py-8 space-y-8">
+    <PageContainer className="py-4 space-y-4 sm:py-8 sm:space-y-8">
       {/* Hidden File Inputs for Gallery & Camera */}
       <input
         ref={galleryInputRef}
@@ -523,7 +523,7 @@ export default function ProfileView() {
             </div>
           </div>
 
-          <div className="relative z-10 px-5 pb-6 pt-4 sm:px-8 sm:pb-7 sm:pt-5">
+          <div className="relative z-10 px-4 pb-5 pt-3 sm:px-8 sm:pb-7 sm:pt-5">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
                 {/* Overlapping Avatar with Preview + Camera Trigger */}
@@ -589,32 +589,32 @@ export default function ProfileView() {
               </div>
 
               {/* Right Quick Action & Stats */}
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="grid w-full grid-cols-2 gap-2.5 lg:flex lg:w-auto lg:flex-wrap lg:items-center">
                 <button
                   type="button"
                   onClick={() => navigate({ to: '/saved' })}
-                  className="flex items-center gap-2.5 rounded-[var(--radius-sm)] border border-line bg-surface-muted/70 px-3.5 py-2 text-left transition hover:border-ink-300 hover:bg-surface-muted cursor-pointer"
+                  className="flex items-center gap-2.5 rounded-[var(--radius-sm)] border border-line bg-surface-muted/70 px-3 py-2 text-left transition hover:border-ink-300 hover:bg-surface-muted cursor-pointer sm:px-3.5"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
                     <Icon name="heartFilled" size={15} />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-bold leading-none text-ink-900">{savedIds.length}</p>
-                    <p className="text-[11px] font-medium text-ink-500 mt-0.5">Saved Homes</p>
+                    <p className="text-[11px] font-medium text-ink-500 mt-0.5 truncate">Saved Homes</p>
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => navigate({ to: '/inspections' })}
-                  className="flex items-center gap-2.5 rounded-[var(--radius-sm)] border border-line bg-surface-muted/70 px-3.5 py-2 text-left transition hover:border-ink-300 hover:bg-surface-muted cursor-pointer"
+                  className="flex items-center gap-2.5 rounded-[var(--radius-sm)] border border-line bg-surface-muted/70 px-3 py-2 text-left transition hover:border-ink-300 hover:bg-surface-muted cursor-pointer sm:px-3.5"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-ink-700 border border-line">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-ink-700 border border-line">
                     <Icon name="calendar" size={15} />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs font-bold leading-none text-ink-900">Inspections</p>
-                    <p className="text-[11px] font-medium text-ink-500 mt-0.5">View schedule</p>
+                    <p className="text-[11px] font-medium text-ink-500 mt-0.5 truncate">View schedule</p>
                   </div>
                 </button>
 
@@ -622,7 +622,7 @@ export default function ProfileView() {
                   variant="primary"
                   size="sm"
                   onClick={() => navigate({ to: '/' })}
-                  className="gap-1.5"
+                  className="col-span-2 w-full justify-center gap-1.5 lg:col-span-1 lg:w-auto"
                 >
                   <Icon name="search" size={14} />
                   Browse Homes
@@ -631,9 +631,9 @@ export default function ProfileView() {
             </div>
 
             {/* Contact Meta Strip */}
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-xs text-ink-600">
-              <span className="inline-flex items-center gap-1.5">
-                <Icon name="mail" size={14} className="text-ink-400" />
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3.5 text-xs text-ink-600 sm:mt-5 sm:gap-x-5 sm:pt-4">
+              <span className="inline-flex items-center gap-1.5 break-all">
+                <Icon name="mail" size={14} className="text-ink-400 shrink-0" />
                 {profile.email}
               </span>
               {profile.phone ? (
@@ -668,7 +668,7 @@ export default function ProfileView() {
 
       {/* KYC Verification Card for Agents and Landlords */}
       {isOwnProfile && (authUser?.role === 'agent' || authUser?.role === 'landlord') ? (
-        <Card variant="elevated" padding="lg" className="border-line bg-surface overflow-hidden">
+        <Card variant="elevated" padding="lg" className="border-line bg-surface overflow-hidden p-4 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3.5">
               <div
@@ -763,8 +763,10 @@ export default function ProfileView() {
       ) : null}
 
       {isOwnProfile && authUser?.role !== 'admin' ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
           <SectionCard
+            collapsibleOnMobile
+            defaultOpenOnMobile
             title="Account Profile"
             subtitle={
               isSeeker
@@ -812,17 +814,17 @@ export default function ProfileView() {
                   <p className="text-xs text-warning">{cameraError}</p>
                 ) : null}
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={isUploadingAvatar}
                     onClick={triggerGalleryPicker}
-                    className="gap-1.5"
+                    className="w-full justify-center gap-1.5 sm:w-auto"
                   >
                     <Icon name="gallery" size={14} />
-                    <span>Select from Gallery</span>
+                    <span>Gallery</span>
                   </Button>
 
                   <Button
@@ -831,10 +833,10 @@ export default function ProfileView() {
                     size="sm"
                     disabled={isUploadingAvatar}
                     onClick={triggerCameraCapture}
-                    className="gap-1.5"
+                    className="w-full justify-center gap-1.5 sm:w-auto"
                   >
                     <Icon name="camera" size={14} />
-                    <span>Capture from Camera</span>
+                    <span>Camera</span>
                   </Button>
 
                   {profile.avatarUrl ? (
@@ -844,7 +846,7 @@ export default function ProfileView() {
                       size="sm"
                       disabled={isUploadingAvatar}
                       onClick={handleRemoveAvatar}
-                      className="text-danger hover:text-danger hover:bg-danger/10 ml-auto"
+                      className="col-span-2 w-full justify-center text-danger hover:text-danger hover:bg-danger/10 sm:col-span-1 sm:ml-auto sm:w-auto"
                     >
                       <Icon name="trash" size={14} />
                       <span className="ml-1">Remove</span>
@@ -951,8 +953,9 @@ export default function ProfileView() {
             </form>
           </SectionCard>
 
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             <SectionCard
+              collapsibleOnMobile
               title="Security & Password"
               subtitle="Update your account credentials to keep your profile secure."
             >
@@ -987,7 +990,12 @@ export default function ProfileView() {
                   )}
                 </FormField>
 
-                <Button type="submit" variant="outline" loading={isChangingPassword}>
+                <Button
+                  type="submit"
+                  variant="outline"
+                  loading={isChangingPassword}
+                  className="w-full justify-center sm:w-auto"
+                >
                   Change password
                 </Button>
               </form>
@@ -995,6 +1003,7 @@ export default function ProfileView() {
 
             {/* Account Summary Card */}
             <SectionCard
+              collapsibleOnMobile
               title="Account Overview"
               subtitle="Your verified Oruvia account status and activity summary."
               footer={
@@ -1043,6 +1052,7 @@ export default function ProfileView() {
 
       {isSeeker && isOwnProfile ? (
         <SectionCard
+          collapsibleOnMobile
           title={`Your Shortlisted Properties (${savedListings.length})`}
           subtitle={
             profile.preferredLocation
@@ -1066,7 +1076,7 @@ export default function ProfileView() {
               onAction={() => navigate({ to: '/' })}
             />
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
               {savedListings.map((listing) => (
                 <PropertyCard
                   key={listing.id}
@@ -1085,10 +1095,11 @@ export default function ProfileView() {
         </SectionCard>
       ) : !isSeeker && userListings.length > 0 ? (
         <SectionCard
+          collapsibleOnMobile
           title={`Active Listings by ${profile.name}`}
           subtitle="Verified marketplace properties listed under this account"
         >
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {userListings.map((listing) => (
               <PropertyCard
                 key={listing.id}

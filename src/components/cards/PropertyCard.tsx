@@ -144,19 +144,21 @@ export function PropertyCard({
             {listing.verified ? <VerifiedBadge compact label={verifiedLabel} /> : null}
             {badgeSlot}
           </div>
-          <button
-            type="button"
-            aria-label={isSaved ? 'Remove from saved listings' : 'Save listing'}
-            aria-pressed={isSaved}
-            onClick={handleHeartClick}
-            className={cn(
-              'absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-surface/85 backdrop-blur-sm transition-transform hover:scale-110 cursor-pointer',
-              isSaved ? 'text-brand-500' : 'text-ink-900',
-              popping && 'animate-heart-pop',
-            )}
-          >
-            <Icon name={isSaved ? 'heartFilled' : 'heart'} size={18} />
-          </button>
+          {onToggleSave ? (
+            <button
+              type="button"
+              aria-label={isSaved ? 'Remove from saved listings' : 'Save listing'}
+              aria-pressed={isSaved}
+              onClick={handleHeartClick}
+              className={cn(
+                'absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-surface/85 backdrop-blur-sm transition-transform hover:scale-110 cursor-pointer',
+                isSaved ? 'text-brand-500' : 'text-ink-900',
+                popping && 'animate-heart-pop',
+              )}
+            >
+              <Icon name={isSaved ? 'heartFilled' : 'heart'} size={18} />
+            </button>
+          ) : null}
         </Card.Media>
         <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
           <div>
@@ -252,19 +254,21 @@ export function PropertyCard({
         </div>
 
         {/* Top-right Heart button */}
-        <button
-          type="button"
-          aria-label={isSaved ? 'Remove from saved listings' : 'Save to wishlist'}
-          aria-pressed={isSaved}
-          onClick={handleHeartClick}
-          className={cn(
-            'absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-surface/85 shadow-[var(--shadow-card)] backdrop-blur-sm transition-transform duration-150 hover:scale-110 active:scale-95 cursor-pointer',
-            isSaved ? 'text-brand-500' : 'text-ink-900',
-            popping && 'animate-heart-pop',
-          )}
-        >
-          <Icon name={isSaved ? 'heartFilled' : 'heart'} size={18} />
-        </button>
+        {onToggleSave ? (
+          <button
+            type="button"
+            aria-label={isSaved ? 'Remove from saved listings' : 'Save to wishlist'}
+            aria-pressed={isSaved}
+            onClick={handleHeartClick}
+            className={cn(
+              'absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-surface/85 shadow-[var(--shadow-card)] backdrop-blur-sm transition-transform duration-150 hover:scale-110 active:scale-95 cursor-pointer',
+              isSaved ? 'text-brand-500' : 'text-ink-900',
+              popping && 'animate-heart-pop',
+            )}
+          >
+            <Icon name={isSaved ? 'heartFilled' : 'heart'} size={18} />
+          </button>
+        ) : null}
 
         {/* Prev / Next Carousel Controls on Hover */}
         {images.length > 1 ? (

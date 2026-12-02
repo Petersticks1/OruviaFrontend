@@ -46,11 +46,11 @@ export function useFavorites(params?: SeekerFavoritesQueryParams) {
   }, [isSeeker, seekerFavoritesData, params?.availability_status, dispatch])
 
   const toggleFavorite = async (listingId: string) => {
-    if (user && user.role !== 'seeker') {
+    if (!isSeeker) {
       dispatch(
         addToast({
-          title: 'Seeker feature',
-          description: 'Wishlist saving is available for Seeker accounts.',
+          title: user ? 'Seeker feature' : 'Sign in as a Seeker',
+          description: 'Only Seeker accounts can save properties to a wishlist.',
           tone: 'info',
         }),
       )
@@ -59,23 +59,16 @@ export function useFavorites(params?: SeekerFavoritesQueryParams) {
 
     dispatch(toggleSavedListing(listingId))
 
-    if (isSeeker) {
-      try {
-        await toggleMutation.mutateAsync({ listing_id: listingId })
-      } catch {
-        // Revert optimistic toggle on failure
-        dispatch(toggleSavedListing(listingId))
-      }
+    try {
+      await toggleMutation.mutateAsync({ listing_id: listingId })
+    } catch {
+      // Revert optimistic toggle on failure
+      dispatch(toggleSavedListing(listingId))
     }
   }
 
   const saveFavorite = async (listingId: string) => {
-    if (!isSeeker) {
-      if (!savedIds.includes(listingId)) {
-        dispatch(toggleSavedListing(listingId))
-      }
-      return
-    }
+    if (!isSeeker) return
     try {
       await saveMutation.mutateAsync({ listing_id: listingId })
     } catch {
@@ -84,15 +77,14 @@ export function useFavorites(params?: SeekerFavoritesQueryParams) {
   }
 
   const removeFavorite = async (listingId: string) => {
+    if (!isSeeker) return
     if (savedIds.includes(listingId)) {
       dispatch(toggleSavedListing(listingId))
     }
-    if (isSeeker) {
-      try {
-        await removeMutation.mutateAsync(listingId)
-      } catch {
-        dispatch(toggleSavedListing(listingId))
-      }
+    try {
+      await removeMutation.mutateAsync(listingId)
+    } catch {
+      dispatch(toggleSavedListing(listingId))
     }
   }
 

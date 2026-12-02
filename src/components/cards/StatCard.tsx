@@ -32,18 +32,29 @@ export function StatCard({
         : 'text-ink-700 bg-surface-muted'
 
   return (
-    <Card variant="elevated" padding="md" className={cn('flex flex-col justify-between gap-3', className)}>
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wide text-ink-500">{label}</span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+    <Card
+      variant="elevated"
+      padding="md"
+      className={cn('flex flex-col justify-between gap-2.5 p-3.5 sm:gap-3 sm:p-5', className)}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wide leading-tight text-ink-500 sm:text-xs">
+          {label}
+        </span>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 sm:h-9 sm:w-9">
           <Icon name={icon} size={18} />
         </span>
       </div>
       <div className="flex items-end justify-between gap-2">
-        <div>
-          <p className="text-2xl font-bold tracking-tight text-ink-900">{value}</p>
+        <div className="min-w-0">
+          <p className="text-xl font-bold tracking-tight text-ink-900 sm:text-2xl">{value}</p>
           {delta ? (
-            <span className={cn('mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold', toneClass)}>
+            <span
+              className={cn(
+                'mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold sm:text-xs',
+                toneClass,
+              )}
+            >
               {delta}
             </span>
           ) : null}

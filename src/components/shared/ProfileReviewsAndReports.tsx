@@ -195,9 +195,11 @@ export function ProfileReviewsAndReports({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {(isOwnProfile || !isSeeker) ? (
         <SectionCard
+          collapsibleOnMobile
+          defaultOpenOnMobile={!isOwnProfile}
           title={
             isOwnProfile
               ? isSeeker
@@ -305,6 +307,7 @@ export function ProfileReviewsAndReports({
 
       {isOwnProfile ? (
         <SectionCard
+          collapsibleOnMobile
           title="Submitted Trust & Safety Reports"
           subtitle="Track moderation status for listings or accounts you have flagged."
         >

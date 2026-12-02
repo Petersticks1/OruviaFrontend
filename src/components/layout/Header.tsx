@@ -372,18 +372,20 @@ export function Header() {
 
                 {user ? (
                   <>
-                    <Link
-                      to="/saved"
-                      onClick={close}
-                      className="flex items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 font-medium text-ink-900 hover:bg-surface-muted"
-                    >
-                      <span>Saved Wishlists</span>
-                      {savedCount > 0 ? (
-                        <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-600">
-                          {savedCount}
-                        </span>
-                      ) : null}
-                    </Link>
+                    {user.role === 'seeker' ? (
+                      <Link
+                        to="/saved"
+                        onClick={close}
+                        className="flex items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 font-medium text-ink-900 hover:bg-surface-muted"
+                      >
+                        <span>Saved Wishlists</span>
+                        {savedCount > 0 ? (
+                          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-600">
+                            {savedCount}
+                          </span>
+                        ) : null}
+                      </Link>
+                    ) : null}
                     <Link
                       to="/inspections"
                       onClick={close}

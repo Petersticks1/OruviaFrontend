@@ -55,6 +55,20 @@ export default function SavedView() {
     ? isLoadingFavorites
     : marketplaceListingsIsLoading && savedIds.length > 0
 
+  if (!isSeeker) {
+    return (
+      <PageContainer className="py-10 space-y-6">
+        <EmptyStateCard
+          icon="heart"
+          title="Wishlists are for Seeker accounts"
+          description="Sign in with a Seeker account to save properties and track your shortlisted homes."
+          actionLabel="Explore homes"
+          onAction={() => navigate({ to: '/' })}
+        />
+      </PageContainer>
+    )
+  }
+
   return (
     <PageContainer className="py-8 space-y-6">
       <SectionHeader

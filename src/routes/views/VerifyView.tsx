@@ -61,6 +61,14 @@ function isPdfUrl(url?: string | null): boolean {
   return Boolean(url && /\.pdf(\?|$)/i.test(url))
 }
 
+function getCloudinaryPdfPreviewImageUrl(url?: string | null): string | null {
+  if (!url || !isPdfUrl(url)) return null
+  if (!url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) return null
+  return url
+    .replace('/image/upload/', '/image/upload/pg_1,f_jpg,q_auto/')
+    .replace(/\.pdf(\?.*)?$/i, '.jpg$1')
+}
+
 function formatSubmittedDate(iso?: string | null): string {
   if (!iso) return 'Just now'
   const date = new Date(iso)
@@ -79,6 +87,9 @@ interface SubmittedDocumentCardProps {
 
 function SubmittedDocumentCard({ title, url, onPreview }: SubmittedDocumentCardProps) {
   const pdf = isPdfUrl(url)
+  const pdfImageUrl = getCloudinaryPdfPreviewImageUrl(url)
+  const [thumbFailed, setThumbFailed] = useState(false)
+  const previewImageSrc = pdf ? (thumbFailed ? null : pdfImageUrl) : url
 
   return (
     <div className="flex flex-col justify-between gap-3 rounded-[var(--radius-sm)] border border-line bg-surface p-3.5">
@@ -89,7 +100,23 @@ function SubmittedDocumentCard({ title, url, onPreview }: SubmittedDocumentCardP
         </span>
       </div>
 
-      {pdf ? (
+      {previewImageSrc ? (
+        <button
+          type="button"
+          onClick={() => onPreview(title, url, pdf)}
+          className="group relative h-32 w-full overflow-hidden rounded-[var(--radius-sm)] border border-line bg-surface-muted cursor-pointer"
+        >
+          <img
+            src={previewImageSrc}
+            alt={title}
+            onError={() => setThumbFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+          />
+          <span className="absolute inset-0 flex items-center justify-center bg-ink-900/0 text-xs font-semibold text-surface opacity-0 transition group-hover:bg-ink-900/40 group-hover:opacity-100">
+            Click to preview
+          </span>
+        </button>
+      ) : (
         <button
           type="button"
           onClick={() => onPreview(title, url, true)}
@@ -97,21 +124,6 @@ function SubmittedDocumentCard({ title, url, onPreview }: SubmittedDocumentCardP
         >
           <Icon name="verified" size={28} className="text-brand-600" />
           <span className="text-[11px] font-medium">Click to preview PDF</span>
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => onPreview(title, url, false)}
-          className="group relative h-32 w-full overflow-hidden rounded-[var(--radius-sm)] border border-line bg-surface-muted cursor-pointer"
-        >
-          <img
-            src={url}
-            alt={title}
-            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-          />
-          <span className="absolute inset-0 flex items-center justify-center bg-ink-900/0 text-xs font-semibold text-surface opacity-0 transition group-hover:bg-ink-900/40 group-hover:opacity-100">
-            Click to preview
-          </span>
         </button>
       )}
 
@@ -303,6 +315,11 @@ export default function VerifyView() {
     url: string
     isPdf: boolean
   } | null>(null)
+  const [pdfPreviewImgFailed, setPdfPreviewImgFailed] = useState(false)
+
+  useEffect(() => {
+    setPdfPreviewImgFailed(false)
+  }, [previewDoc?.url])
 
   const kycInfo = isLandlord ? landlordKycData?.data : agentKycData?.data
   const isLoading = isLandlord ? landlordKycIsLoading : agentKycIsLoading
@@ -456,62 +473,85 @@ export default function VerifyView() {
         <div className="space-y-6">
           {/* Current KYC Status Card */}
           {isVerified ? (
-            <Card variant="elevated" padding="lg" className="border-success/30 bg-success/5 space-y-4">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-success text-surface shadow-xs">
-                    <Icon name="verified" size={24} />
+            <div className="space-y-6">
+              <Card variant="elevated" padding="lg" className="border-success/30 bg-success/5 p-4 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-success text-surface shadow-xs">
+                      <Icon name="verified" size={24} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-ink-900">KYC Verification Approved</h3>
+                      <p className="text-xs font-medium text-success">
+                        Badge: {badgeTitle}
+                      </p>
+                    </div>
                   </div>
+                  <VerifiedBadge label={badgeTitle} />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 rounded-[var(--radius-sm)] border border-line bg-surface p-4 text-xs text-ink-700 sm:grid-cols-3">
                   <div>
-                    <h3 className="text-base font-bold text-ink-900">KYC Verification Approved</h3>
-                    <p className="text-xs font-medium text-success">
-                      Badge: {badgeTitle}
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                      Verified ID Type
+                    </p>
+                    <p className="mt-0.5 font-semibold text-ink-900">
+                      {kycInfo?.kyc_submission?.id_type
+                        ? (ID_TYPE_LABELS[kycInfo.kyc_submission.id_type] ??
+                          kycInfo.kyc_submission.id_type.toUpperCase())
+                        : 'NIN / Passport'}
                     </p>
                   </div>
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                      ID Number
+                    </p>
+                    <p className="mt-0.5 font-semibold tracking-wide text-ink-900">
+                      {kycInfo?.kyc_submission?.id_number || '—'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                      Approved On
+                    </p>
+                    <p className="mt-0.5 font-semibold text-ink-900">
+                      {formatSubmittedDate(
+                        kycInfo?.kyc_submission?.reviewed_at ?? kycInfo?.kyc_submission?.submitted_at,
+                      )}
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-ink-500 pt-2 border-t border-line sm:col-span-3">
+                    Your listings now proudly display the verified badge and are prioritized in Nigerian seeker searches.
+                  </p>
                 </div>
-                <VerifiedBadge label={badgeTitle} />
-              </div>
 
-              <div className="rounded-[var(--radius-sm)] border border-line bg-surface p-4 text-xs text-ink-700 space-y-1.5">
-                <p>
-                  <span className="font-semibold text-ink-900">Verified ID Type:</span>{' '}
-                  <span className="uppercase">{kycInfo?.kyc_submission?.id_type || 'NIN / Passport'}</span>
-                </p>
-                <p>
-                  <span className="font-semibold text-ink-900">Verified Location:</span>{' '}
-                  {kycInfo?.kyc_submission?.city || 'Abeokuta'}, {kycInfo?.kyc_submission?.state || 'Ogun'}
-                </p>
-                <p className="text-[11px] text-ink-500 pt-1 border-t border-line">
-                  Your listings now proudly display the verified badge and are prioritized in Nigerian seeker searches.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2 pt-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate({ to: '/dashboard' })}
-                >
-                  Manage Listings in Dashboard
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => user && navigate({ to: '/profile/$userId', params: { userId: user.id } })}
-                >
-                  View Public Profile
-                </Button>
-              </div>
-            </Card>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate({ to: '/dashboard' })}
+                  >
+                    Manage Listings in Dashboard
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => user && navigate({ to: '/profile/$userId', params: { userId: user.id } })}
+                  >
+                    View Public Profile
+                  </Button>
+                </div>
+              </Card>
+            </div>
           ) : isPendingReview ? (
             <div className="space-y-6">
-              <Card variant="elevated" padding="lg" className="border-warning/40 bg-warning/5 space-y-4">
+              <Card variant="elevated" padding="lg" className="border-warning/40 bg-warning/5 p-4 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-star/20 text-ink-900 shadow-xs">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-star/20 text-ink-900 shadow-xs">
                       <Icon name="clock" size={24} />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="text-base font-bold text-ink-900">Verification Under Review</h3>
                       <p className="text-xs text-ink-600">
                         Your KYC documents have been submitted and are in the compliance review queue.
@@ -538,158 +578,6 @@ export default function VerifyView() {
                   </p>
                 </div>
               </Card>
-
-              {kycInfo?.kyc_submission ? (
-                <SectionCard
-                  title="Submitted KYC Details & Documents"
-                  subtitle="Review the information and documents currently under verification."
-                  action={<StatusBadge status="pending_review" />}
-                  footer={
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => navigate({ to: '/dashboard' })}
-                      >
-                        Go to Dashboard
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          user && navigate({ to: '/profile/$userId', params: { userId: user.id } })
-                        }
-                      >
-                        Return to Profile
-                      </Button>
-                    </div>
-                  }
-                >
-                  <div className="space-y-6">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
-                          Government ID Type
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-ink-900">
-                          {ID_TYPE_LABELS[kycInfo.kyc_submission.id_type] ??
-                            kycInfo.kyc_submission.id_type}
-                        </p>
-                      </div>
-
-                      <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
-                          ID Number
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-ink-900">
-                          {kycInfo.kyc_submission.id_number}
-                        </p>
-                      </div>
-
-                      <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3 sm:col-span-2">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
-                          {isLandlord ? 'Residential Address' : 'Office Address'}
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-ink-900">
-                          {'office_address' in kycInfo.kyc_submission
-                            ? kycInfo.kyc_submission.office_address
-                            : kycInfo.kyc_submission.residential_address}
-                        </p>
-                      </div>
-
-                      <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
-                          City & State
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-ink-900">
-                          {kycInfo.kyc_submission.city}, {kycInfo.kyc_submission.state}
-                        </p>
-                      </div>
-
-                      <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
-                          Qualified Badge
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-ink-900">
-                          {QUALIFIED_BADGE_LABELS[kycInfo.kyc_submission.qualified_badge] ??
-                            kycInfo.kyc_submission.qualified_badge}
-                        </p>
-                      </div>
-
-                      {'agency_name' in kycInfo.kyc_submission &&
-                      kycInfo.kyc_submission.agency_name ? (
-                        <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
-                            Agency / Brokerage Name
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-ink-900">
-                            {kycInfo.kyc_submission.agency_name}
-                          </p>
-                        </div>
-                      ) : null}
-
-                      {'license_number' in kycInfo.kyc_submission &&
-                      kycInfo.kyc_submission.license_number ? (
-                        <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
-                            License / CAC Number
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-ink-900">
-                            {kycInfo.kyc_submission.license_number}
-                          </p>
-                        </div>
-                      ) : null}
-
-                      {'proof_type' in kycInfo.kyc_submission &&
-                      kycInfo.kyc_submission.proof_type ? (
-                        <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3 sm:col-span-2">
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
-                            Ownership / Utility Proof Type
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-ink-900">
-                            {PROOF_TYPE_LABELS[kycInfo.kyc_submission.proof_type] ??
-                              kycInfo.kyc_submission.proof_type}
-                          </p>
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="space-y-3 border-t border-line pt-4">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-ink-700">
-                        Uploaded Documents
-                      </h4>
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                        <SubmittedDocumentCard
-                          title="1. Government ID"
-                          url={kycInfo.kyc_submission.id_document_url}
-                          onPreview={(title, url, isPdf) => setPreviewDoc({ title, url, isPdf })}
-                        />
-                        <SubmittedDocumentCard
-                          title="2. Live Selfie"
-                          url={kycInfo.kyc_submission.selfie_url}
-                          onPreview={(title, url, isPdf) => setPreviewDoc({ title, url, isPdf })}
-                        />
-                        {'license_document_url' in kycInfo.kyc_submission &&
-                        kycInfo.kyc_submission.license_document_url ? (
-                          <SubmittedDocumentCard
-                            title="3. License / CAC Document"
-                            url={kycInfo.kyc_submission.license_document_url}
-                            onPreview={(title, url, isPdf) => setPreviewDoc({ title, url, isPdf })}
-                          />
-                        ) : null}
-                        {'proof_document_url' in kycInfo.kyc_submission &&
-                        kycInfo.kyc_submission.proof_document_url ? (
-                          <SubmittedDocumentCard
-                            title="3. Ownership / Utility Proof"
-                            url={kycInfo.kyc_submission.proof_document_url}
-                            onPreview={(title, url, isPdf) => setPreviewDoc({ title, url, isPdf })}
-                          />
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                </SectionCard>
-              ) : null}
             </div>
           ) : isRejected ? (
             <div className="rounded-[var(--radius-sm)] border border-danger/30 bg-danger/10 p-4 space-y-2">
@@ -705,6 +593,189 @@ export default function VerifyView() {
                 Please re-upload a clear copy of your credentials and submit again below.
               </p>
             </div>
+          ) : null}
+
+          {(isVerified || isPendingReview) && kycInfo?.kyc_submission ? (
+            <SectionCard
+              title="Submitted KYC Details & Documents"
+              subtitle={
+                isVerified
+                  ? 'Your verified identity, business credentials, and submitted documents on file.'
+                  : 'Review the information and documents currently under verification.'
+              }
+              action={<StatusBadge status={isVerified ? 'approved' : 'pending_review'} />}
+              footer={
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate({ to: '/dashboard' })}
+                  >
+                    Go to Dashboard
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      user && navigate({ to: '/profile/$userId', params: { userId: user.id } })
+                    }
+                  >
+                    Return to Profile
+                  </Button>
+                </div>
+              }
+            >
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                      Government ID Type
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-ink-900">
+                      {ID_TYPE_LABELS[kycInfo.kyc_submission.id_type] ??
+                        kycInfo.kyc_submission.id_type}
+                    </p>
+                  </div>
+
+                  <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                      ID Number
+                    </p>
+                    <p className="mt-1 text-sm font-semibold tracking-wide text-ink-900">
+                      {kycInfo.kyc_submission.id_number}
+                    </p>
+                  </div>
+
+                  <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                      Qualified Badge
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-ink-900">
+                      {QUALIFIED_BADGE_LABELS[kycInfo.kyc_submission.qualified_badge] ??
+                        kycInfo.kyc_submission.qualified_badge}
+                    </p>
+                  </div>
+
+                  {'agency_name' in kycInfo.kyc_submission &&
+                  kycInfo.kyc_submission.agency_name ? (
+                    <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                        Agency / Brokerage Name
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-ink-900">
+                        {kycInfo.kyc_submission.agency_name}
+                      </p>
+                    </div>
+                  ) : null}
+
+                  {'license_number' in kycInfo.kyc_submission &&
+                  kycInfo.kyc_submission.license_number ? (
+                    <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                        License / CAC Number
+                      </p>
+                      <p className="mt-1 text-sm font-semibold tracking-wide text-ink-900">
+                        {kycInfo.kyc_submission.license_number}
+                      </p>
+                    </div>
+                  ) : null}
+
+                  {'proof_type' in kycInfo.kyc_submission &&
+                  kycInfo.kyc_submission.proof_type ? (
+                    <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                        Ownership / Utility Proof Type
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-ink-900">
+                        {PROOF_TYPE_LABELS[kycInfo.kyc_submission.proof_type] ??
+                          kycInfo.kyc_submission.proof_type}
+                      </p>
+                    </div>
+                  ) : null}
+
+                  <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3 sm:col-span-2 lg:col-span-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                      {isLandlord ? 'Residential Address' : 'Office Address'}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-ink-900">
+                      {'office_address' in kycInfo.kyc_submission
+                        ? kycInfo.kyc_submission.office_address
+                        : kycInfo.kyc_submission.residential_address}
+                    </p>
+                  </div>
+
+                  <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                      City & State
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-ink-900">
+                      {kycInfo.kyc_submission.city}, {kycInfo.kyc_submission.state}
+                    </p>
+                  </div>
+
+                  {kycInfo.kyc_submission.submitted_at ? (
+                    <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                        Submitted At
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-ink-900">
+                        {formatSubmittedDate(kycInfo.kyc_submission.submitted_at)}
+                      </p>
+                    </div>
+                  ) : null}
+
+                  {kycInfo.kyc_submission.reviewed_at ? (
+                    <div className="rounded-[var(--radius-sm)] border border-line bg-surface-muted/40 p-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                        Reviewed At
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-ink-900">
+                        {formatSubmittedDate(kycInfo.kyc_submission.reviewed_at)}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="space-y-3 border-t border-line pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-ink-700">
+                      Uploaded Documents
+                    </h4>
+                    <span className="text-[11px] text-ink-500">
+                      Click any document to preview or open the original file
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <SubmittedDocumentCard
+                      title="1. Government ID"
+                      url={kycInfo.kyc_submission.id_document_url}
+                      onPreview={(title, url, isPdf) => setPreviewDoc({ title, url, isPdf })}
+                    />
+                    <SubmittedDocumentCard
+                      title="2. Live Selfie"
+                      url={kycInfo.kyc_submission.selfie_url}
+                      onPreview={(title, url, isPdf) => setPreviewDoc({ title, url, isPdf })}
+                    />
+                    {'license_document_url' in kycInfo.kyc_submission &&
+                    kycInfo.kyc_submission.license_document_url ? (
+                      <SubmittedDocumentCard
+                        title="3. License / CAC Document"
+                        url={kycInfo.kyc_submission.license_document_url}
+                        onPreview={(title, url, isPdf) => setPreviewDoc({ title, url, isPdf })}
+                      />
+                    ) : null}
+                    {'proof_document_url' in kycInfo.kyc_submission &&
+                    kycInfo.kyc_submission.proof_document_url ? (
+                      <SubmittedDocumentCard
+                        title="3. Ownership / Utility Proof"
+                        url={kycInfo.kyc_submission.proof_document_url}
+                        onPreview={(title, url, isPdf) => setPreviewDoc({ title, url, isPdf })}
+                      />
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </SectionCard>
           ) : null}
 
           {/* Verification Form (Hidden if already verified or pending review) */}
@@ -921,11 +992,48 @@ export default function VerifyView() {
         {previewDoc ? (
           <div className="flex flex-col items-center gap-4">
             {previewDoc.isPdf ? (
-              <iframe
-                src={previewDoc.url}
-                title={previewDoc.title}
-                className="h-[70vh] w-full rounded-[var(--radius-sm)] border border-line bg-surface"
-              />
+              (() => {
+                const cloudinaryPdfImg = getCloudinaryPdfPreviewImageUrl(previewDoc.url)
+                if (cloudinaryPdfImg && !pdfPreviewImgFailed) {
+                  return (
+                    <div className="w-full space-y-2">
+                      <img
+                        src={cloudinaryPdfImg}
+                        alt={`${previewDoc.title} preview`}
+                        onError={() => setPdfPreviewImgFailed(true)}
+                        className="max-h-[70vh] w-full rounded-[var(--radius-sm)] border border-line object-contain bg-surface-muted"
+                      />
+                      <p className="text-center text-[11px] text-ink-500">
+                        Showing PDF page 1 preview. Open the original file below to view all pages or download.
+                      </p>
+                    </div>
+                  )
+                }
+                return (
+                  <object
+                    data={previewDoc.url}
+                    type="application/pdf"
+                    aria-label={previewDoc.title}
+                    className="h-[70vh] w-full rounded-[var(--radius-sm)] border border-line bg-surface"
+                  >
+                    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                      <Icon name="verified" size={32} className="text-brand-600" />
+                      <p className="text-sm font-semibold text-ink-900">
+                        Inline PDF preview is not supported in this browser.
+                      </p>
+                      <a
+                        href={previewDoc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-brand-600 px-4 py-2 text-xs font-semibold text-surface hover:bg-brand-700"
+                      >
+                        Open PDF in new tab
+                        <Icon name="chevronRight" size={14} />
+                      </a>
+                    </div>
+                  </object>
+                )
+              })()
             ) : (
               <img
                 src={previewDoc.url}
@@ -937,9 +1045,10 @@ export default function VerifyView() {
               href={previewDoc.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-semibold text-brand-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline"
             >
               Open original in new tab
+              <Icon name="chevronRight" size={14} />
             </a>
           </div>
         ) : null}

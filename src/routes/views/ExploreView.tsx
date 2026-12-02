@@ -28,7 +28,7 @@ export default function ExploreView() {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const filters = useAppSelector((state) => state.searchFilters)
-  const { savedIds, toggleFavorite } = useFavorites()
+  const { savedIds, isSeeker, toggleFavorite } = useFavorites()
   const mapView = useAppSelector((state) => state.ui.mapView)
   const [visibleCount, setVisibleCount] = useState(8)
 
@@ -138,8 +138,8 @@ export default function ExploreView() {
                 <PropertyCard
                   key={listing.id}
                   listing={listing}
-                  isSaved={savedIds.includes(listing.id)}
-                  onToggleSave={handleToggleSave}
+                  isSaved={isSeeker && savedIds.includes(listing.id)}
+                  onToggleSave={isSeeker ? handleToggleSave : undefined}
                   onSelect={(id) =>
                     navigate({ to: '/listing/$listingId', params: { listingId: id } })
                   }

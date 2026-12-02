@@ -27,7 +27,7 @@ export function SectionHeader({
         <h2 className="text-xl font-bold tracking-tight text-ink-900 sm:text-2xl">{title}</h2>
         {subtitle ? <p className="mt-1 text-sm text-ink-500">{subtitle}</p> : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="w-full sm:w-auto sm:shrink-0">{action}</div> : null}
     </div>
   )
 }

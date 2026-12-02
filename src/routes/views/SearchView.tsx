@@ -31,7 +31,7 @@ export default function SearchView() {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const filters = useAppSelector((state) => state.searchFilters)
-  const { savedIds, toggleFavorite } = useFavorites()
+  const { savedIds, isSeeker, toggleFavorite } = useFavorites()
 
   const apiParams = useMemo(() => buildMarketplaceListingsParams(filters), [filters])
   const { marketplaceListingsData, marketplaceListingsIsLoading } =
@@ -145,10 +145,14 @@ export default function SearchView() {
                   key={listing.id}
                   listing={listing}
                   variant="horizontal"
-                  isSaved={savedIds.includes(listing.id)}
-                  onToggleSave={(id) => {
-                    void toggleFavorite(id)
-                  }}
+                  isSaved={isSeeker && savedIds.includes(listing.id)}
+                  onToggleSave={
+                    isSeeker
+                      ? (id) => {
+                          void toggleFavorite(id)
+                        }
+                      : undefined
+                  }
                   onSelect={(id) =>
                     navigate({ to: '/listing/$listingId', params: { listingId: id } })
                   }

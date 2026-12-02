@@ -294,17 +294,18 @@ export default function DashboardView() {
   ).length
 
   return (
-    <PageContainer className="py-8 space-y-8">
+    <PageContainer className="py-5 space-y-5 sm:py-8 sm:space-y-8">
       <SectionHeader
         eyebrow="Lister Control Center"
         title={isLandlord ? 'Direct Landlord Dashboard' : 'Agent Dashboard'}
         subtitle="Manage your published properties, availability status, and verification progress."
         action={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <Button
               variant="outline"
               size="md"
               leftIcon="calendar"
+              className="w-full justify-center sm:w-auto"
               onClick={() => navigate({ to: '/dashboard/inspections' })}
             >
               Inspections
@@ -313,6 +314,7 @@ export default function DashboardView() {
               variant="outline"
               size="md"
               leftIcon="verified"
+              className="w-full justify-center sm:w-auto"
               onClick={() => navigate({ to: '/verify' })}
             >
               KYC Verification
@@ -321,6 +323,7 @@ export default function DashboardView() {
               variant="primary"
               size="md"
               leftIcon="plus"
+              className="col-span-2 w-full justify-center sm:col-span-1 sm:w-auto"
               onClick={handleCreateListingClick}
             >
               Create new listing
@@ -330,7 +333,7 @@ export default function DashboardView() {
       />
 
       {/* KPI Stat Cards computed from real lister data */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
         <StatCard icon="home" label="Total Listings" value={listings.length} />
         <StatCard icon="check" label="Available" value={availableCount} />
         <StatCard icon="clock" label="Pending Review" value={pendingReviewCount} />
@@ -346,6 +349,7 @@ export default function DashboardView() {
       <SectionCard
         title="Your Published Properties"
         subtitle="Edit details, update availability (Rented/Sold), or delete outdated listings."
+        className="p-4 sm:p-6"
       >
         {isLoading ? (
           <div className="space-y-3">
@@ -364,14 +368,14 @@ export default function DashboardView() {
         ) : (
           <>
             {/* Mobile & Tablet Card View */}
-            <div className="space-y-3 lg:hidden">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
               {listings.map((row) => {
                 const isAvailable =
                   row.availabilityStatus === 'available' || row.status === 'active'
                 return (
                   <div
                     key={row.id}
-                    className="rounded-[var(--radius-md)] border border-line bg-surface p-3.5 space-y-3"
+                    className="flex flex-col justify-between rounded-[var(--radius-md)] border border-line bg-surface p-3.5 space-y-3"
                   >
                     <div className="flex items-start gap-3">
                       {row.images[0]?.url ? (
@@ -380,16 +384,16 @@ export default function DashboardView() {
                           alt={row.title}
                           width={72}
                           height={56}
-                          className="h-14 w-18 rounded-[var(--radius-sm)] object-cover shrink-0 bg-surface-muted"
+                          className="h-16 w-20 rounded-[var(--radius-sm)] object-cover shrink-0 bg-surface-muted"
                         />
                       ) : (
-                        <div className="h-14 w-18 rounded-[var(--radius-sm)] bg-surface-muted shrink-0 flex items-center justify-center text-ink-400">
+                        <div className="h-16 w-20 rounded-[var(--radius-sm)] bg-surface-muted shrink-0 flex items-center justify-center text-ink-400">
                           <Icon name="home" size={20} />
                         </div>
                       )}
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="font-semibold text-sm text-ink-900 line-clamp-1">
+                          <p className="font-semibold text-sm text-ink-900 line-clamp-2">
                             {row.title}
                           </p>
                           <div className="shrink-0">
@@ -411,11 +415,12 @@ export default function DashboardView() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 border-t border-line pt-3 sm:flex sm:flex-wrap">
+                    <div className="grid grid-cols-2 gap-2 border-t border-line pt-3">
                       <Button
                         variant="outline"
                         size="sm"
                         leftIcon="eye"
+                        className="w-full justify-center"
                         onClick={() => setViewTarget(row)}
                       >
                         View
@@ -424,6 +429,7 @@ export default function DashboardView() {
                         variant="outline"
                         size="sm"
                         leftIcon="edit"
+                        className="w-full justify-center"
                         onClick={() =>
                           navigate({
                             to: '/dashboard/listings/$listingId/edit',
@@ -437,6 +443,7 @@ export default function DashboardView() {
                         variant="ghost"
                         size="sm"
                         leftIcon={isAvailable ? 'check' : 'plus'}
+                        className="w-full justify-center"
                         disabled={isMutatingAvailability}
                         onClick={() => handleToggleAvailability(row)}
                       >
@@ -450,7 +457,7 @@ export default function DashboardView() {
                         variant="ghost"
                         size="sm"
                         leftIcon="trash"
-                        className="text-danger hover:bg-danger/10 hover:text-danger"
+                        className="w-full justify-center text-danger hover:bg-danger/10 hover:text-danger"
                         onClick={() => setDeleteTarget(row)}
                       >
                         Delete
@@ -522,14 +529,19 @@ export default function DashboardView() {
         size="lg"
         footer={
           viewTarget ? (
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <Button variant="ghost" onClick={() => setViewTarget(null)}>
+            <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <Button
+                variant="ghost"
+                className="w-full justify-center sm:w-auto"
+                onClick={() => setViewTarget(null)}
+              >
                 Close
               </Button>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
                 <Button
                   variant="outline"
                   leftIcon="calendar"
+                  className="w-full justify-center sm:w-auto"
                   onClick={() => {
                     const target = viewTarget
                     setViewTarget(null)
@@ -545,6 +557,7 @@ export default function DashboardView() {
                 <Button
                   variant="outline"
                   leftIcon="chevronRight"
+                  className="w-full justify-center sm:w-auto"
                   onClick={() => {
                     const id = viewTarget.id
                     setViewTarget(null)
@@ -556,6 +569,7 @@ export default function DashboardView() {
                 <Button
                   variant="primary"
                   leftIcon="edit"
+                  className="col-span-2 w-full justify-center sm:col-span-1 sm:w-auto"
                   onClick={() => {
                     const id = viewTarget.id
                     setViewTarget(null)
@@ -596,7 +610,7 @@ export default function DashboardView() {
               <StatusBadge status={viewTarget.status} />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 text-xs">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 text-xs">
               <div className="rounded-[var(--radius-sm)] border border-line p-3">
                 <p className="text-ink-500">Bedrooms</p>
                 <p className="mt-0.5 font-bold text-ink-900">{viewTarget.beds}</p>

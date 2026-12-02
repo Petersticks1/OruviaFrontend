@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { cn } from '@/lib/cn'
 import type { UserProfile } from '@/types/domain'
 
 export interface ListerCardProps {
@@ -39,7 +40,7 @@ export function ListerCard({
     (lister.verificationBadge && BADGE_LABEL_MAP[lister.verificationBadge]) || 'Verified'
 
   return (
-    <Card variant="elevated" padding="lg" className={className}>
+    <Card variant="elevated" padding="lg" className={cn('p-4 sm:p-6', className)}>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-4">
           <div className="relative inline-block shrink-0">
@@ -99,7 +100,7 @@ export function ListerCard({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 rounded-[var(--radius-sm)] bg-surface-muted px-4 py-2.5 text-center sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-2 rounded-[var(--radius-sm)] bg-surface-muted px-3 py-2.5 text-center sm:gap-3 sm:px-4">
           <div>
             <p className="text-sm font-bold text-ink-900">{lister.listingsCount}</p>
             <p className="text-[11px] text-ink-500">Listings</p>
@@ -108,7 +109,7 @@ export function ListerCard({
             <p className="text-sm font-bold text-ink-900">{lister.responseRate}%</p>
             <p className="text-[11px] text-ink-500">Response</p>
           </div>
-          <div className="hidden sm:block">
+          <div>
             <p className="text-sm font-bold text-ink-900">
               {lister.verified ? 'KYC Pass' : 'Standard'}
             </p>
@@ -121,20 +122,37 @@ export function ListerCard({
         <p className="mt-4 text-sm leading-relaxed text-ink-700">{lister.bio}</p>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="mt-4 border-t border-line pt-4">
+        <div className="flex flex-wrap items-center justify-stretch gap-2 sm:justify-end">
           {onViewProfile && lister.id ? (
-            <Button variant="outline" size="sm" onClick={() => onViewProfile(lister.id)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 justify-center sm:flex-none"
+              onClick={() => onViewProfile(lister.id)}
+            >
               View profile
             </Button>
           ) : null}
           {onContact ? (
-            <Button variant="secondary" size="sm" leftIcon="chat" onClick={onContact}>
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon="chat"
+              className="flex-1 justify-center sm:flex-none"
+              onClick={onContact}
+            >
               Message in-app
             </Button>
           ) : null}
           {onWhatsApp && (lister.whatsappNumber || lister.phone) ? (
-            <Button variant="ghost" size="sm" leftIcon="whatsapp" onClick={onWhatsApp}>
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon="whatsapp"
+              className="flex-1 justify-center sm:flex-none"
+              onClick={onWhatsApp}
+            >
               WhatsApp
             </Button>
           ) : null}

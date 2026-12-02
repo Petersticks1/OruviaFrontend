@@ -224,16 +224,18 @@ export default function ListingDetailView() {
           >
             Share
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={isSaved ? 'heartFilled' : 'heart'}
-            onClick={() => {
-              void toggleFavorite(listing.id)
-            }}
-          >
-            {isSaved ? 'Saved' : 'Save'}
-          </Button>
+          {user?.role === 'seeker' ? (
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={isSaved ? 'heartFilled' : 'heart'}
+              onClick={() => {
+                void toggleFavorite(listing.id)
+              }}
+            >
+              {isSaved ? 'Saved' : 'Save'}
+            </Button>
+          ) : null}
         </div>
       </div>
 
